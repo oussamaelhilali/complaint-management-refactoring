@@ -1,0 +1,25 @@
+# Compiled class files
+bin/
+*.class
+
+# IDE project files
+.classpath
+.project
+.settings/
+.idea/
+*.iml
+out/
+target/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs generated while running the app locally
+logs/*.log
+
+# Runtime data generated while running the app locally.
+# NOTE: data/.gitkeep is intentionally NOT ignored, so the empty
+# folder itself is still tracked by git even though its contents are.
+data/*.dat
+!data/.gitkeep

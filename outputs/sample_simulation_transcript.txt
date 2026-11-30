@@ -1,0 +1,376 @@
+------------------------------------------------------------
+ONLINE COMPLAINT MANAGEMENT SYSTEM
+------------------------------------------------------------
+
+1. Register (New User)
+2. User Login
+3. Admin Login
+4. Exit
+Enter your choice: 1
+------------------------------------------------------------
+USER REGISTRATION
+------------------------------------------------------------
+Full Name: Shravani Margal
+Email: shravani@gmail.com
+Password (min 4 characters): XYZ123
+Registration successful! Your User ID is: USR1003
+You can now log in using the 'User Login' menu option.
+
+1. Register (New User)
+2. User Login
+3. Admin Login
+4. Exit
+Enter your choice: 2
+------------------------------------------------------------
+USER LOGIN
+------------------------------------------------------------
+Email: shravani@gmail.com
+Password: XYZ123
+Login successful. Welcome, Shravani Margal!
+------------------------------------------------------------
+USER DASHBOARD - Shravani Margal
+------------------------------------------------------------
+1. Submit New Complaint
+2. View My Complaints
+3. Track Complaint Status
+4. Give Feedback on a Resolved Complaint
+5. Logout
+Enter your choice: 1
+------------------------------------------------------------
+SUBMIT NEW COMPLAINT
+------------------------------------------------------------
+Complaint Title: WiFi not working in hostel block C
+Complaint Description: The WiFi router in hostel block C has been down since yesterday evening
+Select Category:
+1. Technical
+2. Billing
+3. Service
+4. Product
+5. Infrastructure
+6. Other
+Enter choice: 1
+Select Priority:
+1. Low
+2. Medium
+3. High
+4. Critical
+Enter choice: 3
+------------------------------------------------------------
+COMPLAINT ACKNOWLEDGEMENT
+Your complaint has been registered successfully.
+Complaint ID : CMP1001
+Status       : Open
+Please keep this Complaint ID safe to track its status later.
+------------------------------------------------------------
+------------------------------------------------------------
+USER DASHBOARD - Shravani Margal
+------------------------------------------------------------
+1. Submit New Complaint
+2. View My Complaints
+3. Track Complaint Status
+4. Give Feedback on a Resolved Complaint
+5. Logout
+Enter your choice: 5
+Logged out successfully.
+
+1. Register (New User)
+2. User Login
+3. Admin Login
+4. Exit
+Enter your choice: 3
+------------------------------------------------------------
+ADMIN LOGIN
+------------------------------------------------------------
+Email: admin@system.com
+Password: Admin@123
+Login successful. Welcome, System Admin!
+------------------------------------------------------------
+ADMIN DASHBOARD - System Admin
+------------------------------------------------------------
+1. View All Complaints
+2. Filter Complaints (Status / Category / Priority)
+3. Assign Complaint
+4. Change Priority
+5. Start Progress on a Complaint
+6. Add Resolution Note
+7. Reject Complaint
+8. Close Complaint
+9. View Complaint History & Feedback
+10. Logout
+Enter your choice: 1
+------------------------------------------------------------
+ALL COMPLAINTS
+------------------------------------------------------------
+CMP1001 | WiFi not working in hostel block C | Technical | High | Open | Updated: 18-07-2026 17:35
+------------------------------------------------------------
+ADMIN DASHBOARD - System Admin
+------------------------------------------------------------
+1. View All Complaints
+2. Filter Complaints (Status / Category / Priority)
+3. Assign Complaint
+4. Change Priority
+5. Start Progress on a Complaint
+6. Add Resolution Note
+7. Reject Complaint
+8. Close Complaint
+9. View Complaint History & Feedback
+10. Logout
+Enter your choice: 3
+------------------------------------------------------------
+ASSIGN COMPLAINT
+------------------------------------------------------------
+Enter Complaint ID: CMP1001
+Assign to (staff name): Umesh Yadav
+Complaint CMP1001 assigned to Umesh Yadav.
+------------------------------------------------------------
+ADMIN DASHBOARD - System Admin
+------------------------------------------------------------
+1. View All Complaints
+2. Filter Complaints (Status / Category / Priority)
+3. Assign Complaint
+4. Change Priority
+5. Start Progress on a Complaint
+6. Add Resolution Note
+7. Reject Complaint
+8. Close Complaint
+9. View Complaint History & Feedback
+10. Logout
+Enter your choice: 5
+------------------------------------------------------------
+START PROGRESS
+------------------------------------------------------------
+Enter Complaint ID: CMP1001
+Complaint CMP1001 is now In Progress.
+------------------------------------------------------------
+ADMIN DASHBOARD - System Admin
+------------------------------------------------------------
+1. View All Complaints
+2. Filter Complaints (Status / Category / Priority)
+3. Assign Complaint
+4. Change Priority
+5. Start Progress on a Complaint
+6. Add Resolution Note
+7. Reject Complaint
+8. Close Complaint
+9. View Complaint History & Feedback
+10. Logout
+Enter your choice: 6
+------------------------------------------------------------
+ADD RESOLUTION NOTE
+------------------------------------------------------------
+Enter Complaint ID: CMP1001
+Resolution Note: Restarted the router and replaced a faulty network cable. Verified stable connection for two hours.
+Resolution added. Complaint CMP1001 marked as Resolved.
+------------------------------------------------------------
+ADMIN DASHBOARD - System Admin
+------------------------------------------------------------
+1. View All Complaints
+2. Filter Complaints (Status / Category / Priority)
+3. Assign Complaint
+4. Change Priority
+5. Start Progress on a Complaint
+6. Add Resolution Note
+7. Reject Complaint
+8. Close Complaint
+9. View Complaint History & Feedback
+10. Logout
+Enter your choice: 9
+------------------------------------------------------------
+COMPLAINT HISTORY & FEEDBACK
+------------------------------------------------------------
+Enter Complaint ID: CMP1001
+------------------------------------------------------------
+Complaint ID   : CMP1001
+Raised By      : USR1003
+Title          : WiFi not working in hostel block C
+Description    : The WiFi router in hostel block C has been down since yesterday evening
+Category       : Technical
+Priority       : High
+Status         : Resolved
+Created On     : 18-07-2026 17:35
+Last Updated   : 18-07-2026 17:47
+Assigned To    : Umesh Yadav
+Resolution     : Restarted the router and replaced a faulty network cable. Verified stable connection for two hours.
+Status History :
+   [2026-07-18T17:35:57.985711900] Open - Complaint submitted by user.
+   [2026-07-18T17:45:24.423317400] Assigned - Assigned to Umesh Yadav.
+   [2026-07-18T17:45:50.302274900] In Progress - Work started on the complaint.
+   [2026-07-18T17:47:02.989623] Resolved - Resolution added: Restarted the router and replaced a faulty network cable. Verified stable connection for two hours.
+------------------------------------------------------------
+------------------------------------------------------------
+ADMIN DASHBOARD - System Admin
+------------------------------------------------------------
+1. View All Complaints
+2. Filter Complaints (Status / Category / Priority)
+3. Assign Complaint
+4. Change Priority
+5. Start Progress on a Complaint
+6. Add Resolution Note
+7. Reject Complaint
+8. Close Complaint
+9. View Complaint History & Feedback
+10. Logout
+Enter your choice: 10
+Logged out successfully.
+
+1. Register (New User)
+2. User Login
+3. Admin Login
+4. Exit
+Enter your choice: 2
+------------------------------------------------------------
+USER LOGIN
+------------------------------------------------------------
+Email: shravani@gmail.com
+Password: XYZ123
+Login successful. Welcome, Shravani Margal!
+------------------------------------------------------------
+USER DASHBOARD - Shravani Margal
+------------------------------------------------------------
+1. Submit New Complaint
+2. View My Complaints
+3. Track Complaint Status
+4. Give Feedback on a Resolved Complaint
+5. Logout
+Enter your choice: 4
+------------------------------------------------------------
+GIVE FEEDBACK
+------------------------------------------------------------
+Enter Complaint ID: CMP1001
+Rating (1 to 5): 4
+Comment: Nice cooperation.
+Thank you! Your feedback has been recorded.
+------------------------------------------------------------
+USER DASHBOARD - Shravani Margal
+------------------------------------------------------------
+1. Submit New Complaint
+2. View My Complaints
+3. Track Complaint Status
+4. Give Feedback on a Resolved Complaint
+5. Logout
+Enter your choice: 3
+------------------------------------------------------------
+TRACK COMPLAINT STATUS
+------------------------------------------------------------
+Enter Complaint ID: CMP1001
+------------------------------------------------------------
+Complaint ID   : CMP1001
+Raised By      : USR1003
+Title          : WiFi not working in hostel block C
+Description    : The WiFi router in hostel block C has been down since yesterday evening
+Category       : Technical
+Priority       : High
+Status         : Resolved
+Created On     : 18-07-2026 17:35
+Last Updated   : 18-07-2026 17:47
+Assigned To    : Umesh Yadav
+Resolution     : Restarted the router and replaced a faulty network cable. Verified stable connection for two hours.
+Feedback       : Rating: 4/5, Comment: Nice cooperation. (on 2026-07-18T17:51:01.117527)
+Status History :
+   [2026-07-18T17:35:57.985711900] Open - Complaint submitted by user.
+   [2026-07-18T17:45:24.423317400] Assigned - Assigned to Umesh Yadav.
+   [2026-07-18T17:45:50.302274900] In Progress - Work started on the complaint.
+   [2026-07-18T17:47:02.989623] Resolved - Resolution added: Restarted the router and replaced a faulty network cable. Verified stable connection for two hours.
+------------------------------------------------------------
+------------------------------------------------------------
+USER DASHBOARD - Shravani Margal
+------------------------------------------------------------
+1. Submit New Complaint
+2. View My Complaints
+3. Track Complaint Status
+4. Give Feedback on a Resolved Complaint
+5. Logout
+Enter your choice: 5
+Logged out successfully.
+
+1. Register (New User)
+2. User Login
+3. Admin Login
+4. Exit
+Enter your choice: 3
+------------------------------------------------------------
+ADMIN LOGIN
+------------------------------------------------------------
+Email: admin@system.com
+Password: Admin@123
+Login successful. Welcome, System Admin!
+------------------------------------------------------------
+ADMIN DASHBOARD - System Admin
+------------------------------------------------------------
+1. View All Complaints
+2. Filter Complaints (Status / Category / Priority)
+3. Assign Complaint
+4. Change Priority
+5. Start Progress on a Complaint
+6. Add Resolution Note
+7. Reject Complaint
+8. Close Complaint
+9. View Complaint History & Feedback
+10. Logout
+Enter your choice: 8
+------------------------------------------------------------
+CLOSE COMPLAINT
+------------------------------------------------------------
+Enter Complaint ID: CMP1001
+Complaint CMP1001 has been closed.
+------------------------------------------------------------
+ADMIN DASHBOARD - System Admin
+------------------------------------------------------------
+1. View All Complaints
+2. Filter Complaints (Status / Category / Priority)
+3. Assign Complaint
+4. Change Priority
+5. Start Progress on a Complaint
+6. Add Resolution Note
+7. Reject Complaint
+8. Close Complaint
+9. View Complaint History & Feedback
+10. Logout
+Enter your choice: 9
+------------------------------------------------------------
+COMPLAINT HISTORY & FEEDBACK
+------------------------------------------------------------
+Enter Complaint ID: CMP1001
+------------------------------------------------------------
+Complaint ID   : CMP1001
+Raised By      : USR1003
+Title          : WiFi not working in hostel block C
+Description    : The WiFi router in hostel block C has been down since yesterday evening
+Category       : Technical
+Priority       : High
+Status         : Closed
+Created On     : 18-07-2026 17:35
+Last Updated   : 18-07-2026 17:52
+Assigned To    : Umesh Yadav
+Resolution     : Restarted the router and replaced a faulty network cable. Verified stable connection for two hours.
+Feedback       : Rating: 4/5, Comment: Nice cooperation. (on 2026-07-18T17:51:01.117527)
+Status History :
+   [2026-07-18T17:35:57.985711900] Open - Complaint submitted by user.
+   [2026-07-18T17:45:24.423317400] Assigned - Assigned to Umesh Yadav.
+   [2026-07-18T17:45:50.302274900] In Progress - Work started on the complaint.
+   [2026-07-18T17:47:02.989623] Resolved - Resolution added: Restarted the router and replaced a faulty network cable. Verified stable connection for two hours.
+   [2026-07-18T17:52:41.608031700] Closed - Complaint closed.
+------------------------------------------------------------
+------------------------------------------------------------
+ADMIN DASHBOARD - System Admin
+------------------------------------------------------------
+1. View All Complaints
+2. Filter Complaints (Status / Category / Priority)
+3. Assign Complaint
+4. Change Priority
+5. Start Progress on a Complaint
+6. Add Resolution Note
+7. Reject Complaint
+8. Close Complaint
+9. View Complaint History & Feedback
+10. Logout
+Enter your choice: 10
+Logged out successfully.
+
+
+1. Register (New User)
+2. User Login
+3. Admin Login
+4. Exit
+Enter your choice: 4
+Thank you for using the Complaint Management System. Goodbye!

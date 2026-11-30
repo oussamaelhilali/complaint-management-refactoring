@@ -1,0 +1,5 @@
+CMP1001|OPEN|2026-07-18T06:58:40.342813808|Complaint submitted by user.
+CMP1001|ASSIGNED|2026-07-18T06:58:40.357346501|Assigned to Rajesh Kumar - Network Team.
+CMP1001|IN_PROGRESS|2026-07-18T06:58:40.359815341|Work started on the complaint.
+CMP1001|RESOLVED|2026-07-18T06:58:40.361660222|Resolution added: Restarted the router and replaced a faulty network cable. Verified stable connection for two hours.
+CMP1001|CLOSED|2026-07-18T06:58:40.394921890|Complaint closed.
