@@ -69,7 +69,53 @@ its original date. This needs a regression test and a correction.
 
 [Original class diagram](uml/class-before.md)
 
+## Expanded baseline tests — December 1, 2026
+
+Command: `mvn test`
+
+Observed result: 16 tests, 0 failures, 0 errors, 0 skipped.
+
+| Test class | Tests | Behavior checked |
+|---|---:|---|
+| ComplaintTest | 1 | Initial Open status |
+| ComplaintServiceTest | 3 | Invalid closure and feedback restrictions |
+| UserServiceTest | 8 | Registration, validation, duplicate email, login, and role restrictions |
+| ComplaintWorkflowTest | 4 | Submission, invalid input, and the successful complaint lifecycle |
+
+The successful lifecycle covers submission, assignment, progress,
+resolution, owner feedback, closure, and recorded status history.
+
+These tests establish the initial behavior baseline before refactoring.
+They use substitutes for data storage and do not verify actual file
+persistence. Persistence tests will accompany the storage changes.
+
+## Storage refactoring decision
+
+Currently, UserService and ComplaintService depend directly on FileManager.
+
+We will introduce two focused interfaces:
+
+- UserRepository: loads and saves users.
+- ComplaintRepository: loads and saves complaints, status history,
+  and feedback.
+
+Complaint history and feedback remain grouped with complaint storage
+because they support the same complaint lifecycle.
+
+FileManager will initially implement both interfaces. Services will
+receive the interface they need through their constructors.
+
+This first step applies Dependency Inversion and Interface Segregation:
+services depend on focused contracts rather than the complete FileManager.
+
+Tests will implement these interfaces with storage in memory.
+A later step will separate file storage responsibilities and improve
+storage error handling.
+
+This is a planned design, not an implemented change.
+
 ## Next steps
 
-Expand the baseline tests for registration, login, complaint submission,
-and the successful complaint lifecycle before changing the architecture.
+Begin refactoring storage dependencies through repository interfaces.
+Keep these baseline tests passing, adapt their storage substitutes,
+and add tests for persistence and confirmed defects as work progresses.
