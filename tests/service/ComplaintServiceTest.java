@@ -15,7 +15,7 @@ import model.ComplaintPriority;
 import model.ComplaintStatus;
 import model.Feedback;
 import model.StatusHistoryEntry;
-import repository.FileManager;
+import repository.ComplaintRepository;
 
 class ComplaintServiceTest {
 
@@ -33,7 +33,8 @@ class ComplaintServiceTest {
                 ComplaintPriority.HIGH
         );
 
-        service = new ComplaintService(new FileManager() {
+        service = new ComplaintService(new ComplaintRepository() {
+
             @Override
             public List<Complaint> loadComplaints() {
                 return List.of(complaint);
@@ -47,6 +48,27 @@ class ComplaintServiceTest {
             @Override
             public List<Feedback> loadFeedback() {
                 return List.of();
+            }
+
+            @Override
+            public void saveComplaints(List<Complaint> complaints) {
+                throw new AssertionError(
+                        "A rejected action must not save complaints."
+                );
+            }
+
+            @Override
+            public void appendStatusHistory(StatusHistoryEntry entry) {
+                throw new AssertionError(
+                        "A rejected action must not record history."
+                );
+            }
+
+            @Override
+            public void appendFeedback(Feedback feedback) {
+                throw new AssertionError(
+                        "A rejected action must not save feedback."
+                );
             }
         });
     }

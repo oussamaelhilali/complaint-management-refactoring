@@ -1,42 +1,47 @@
 package service;
 
-import exception.ComplaintNotFoundException;
-import exception.InvalidInputException;
-import exception.UnauthorizedActionException;
-import model.*;
-import repository.FileManager;
-import utility.AppLogger;
-import utility.IdGenerator;
-import utility.ValidationUtil;
-
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import exception.ComplaintNotFoundException;
+import exception.InvalidInputException;
+import exception.UnauthorizedActionException;
+import model.Complaint;
+import model.ComplaintCategory;
+import model.ComplaintPriority;
+import model.ComplaintStatus;
+import model.Feedback;
+import model.StatusHistoryEntry;
+import repository.ComplaintRepository;
+import utility.AppLogger;
+import utility.IdGenerator;
+import utility.ValidationUtil;
+
 /**
  * ComplaintService contains all the BUSINESS LOGIC for the complaint
  * life cycle: submission, category/priority assignment, admin
  * assignment, status transitions, resolution, closure, search/filter
  * and feedback. Keeps an in-memory list (loaded once at startup) and
- * asks FileManager to persist every change.
+ * asks ComplaintRepository to persist every change.
  */
 public class ComplaintService {
 
     private final List<Complaint> complaints;
-    private final FileManager fileManager;
+    private final ComplaintRepository complaintRepository;
 
-    public ComplaintService(FileManager fileManager) {
-        this.fileManager = fileManager;
-        this.complaints = new ArrayList<>(fileManager.loadComplaints());
+    public ComplaintService(ComplaintRepository complaintRepository) {
+        this.complaintRepository = complaintRepository;
+        this.complaints = new ArrayList<>(complaintRepository.loadComplaints());
 
         // Re-attach saved status history to each complaint in memory.
-        for (StatusHistoryEntry entry : fileManager.loadStatusHistory()) {
+        for (StatusHistoryEntry entry : complaintRepository.loadStatusHistory()) {
             findById(entry.getComplaintId()).ifPresent(c -> c.addStatusHistory(entry));
         }
         // Re-attach saved feedback to each complaint in memory.
-        for (Feedback fb : fileManager.loadFeedback()) {
+        for (Feedback fb : complaintRepository.loadFeedback()) {
             findById(fb.getComplaintId()).ifPresent(c -> c.setFeedback(fb));
         }
 
@@ -65,7 +70,7 @@ public class ComplaintService {
         Complaint complaint = new Complaint(IdGenerator.nextComplaintId(), userId, title.trim(),
                 description.trim(), category, priority);
         complaints.add(complaint);
-        fileManager.saveComplaints(complaints);
+        complaintRepository.saveComplaints(complaints);
 
         recordHistory(complaint, ComplaintStatus.OPEN, "Complaint submitted by user.");
         AppLogger.log("Complaint submitted: " + complaint.getComplaintId() + " by " + userId);
@@ -135,7 +140,7 @@ public class ComplaintService {
         }
         c.setPriority(newPriority);
         c.touchUpdatedDate();
-        fileManager.saveComplaints(complaints);
+        complaintRepository.saveComplaints(complaints);
         AppLogger.log("Priority of " + complaintId + " changed to " + newPriority);
     }
 
@@ -218,7 +223,7 @@ public class ComplaintService {
         Feedback feedback = new Feedback(complaintId, userId, rating,
                 ValidationUtil.sanitizeForFile(comment));
         c.setFeedback(feedback);
-        fileManager.appendFeedback(feedback);
+        complaintRepository.appendFeedback(feedback);
         AppLogger.log("Feedback recorded for " + complaintId + ": " + rating + "/5");
         return feedback;
     }
@@ -263,11 +268,11 @@ public class ComplaintService {
     private void recordHistory(Complaint c, ComplaintStatus status, String note) {
         StatusHistoryEntry entry = new StatusHistoryEntry(c.getComplaintId(), status, LocalDateTime.now(), note);
         c.addStatusHistory(entry);
-        fileManager.appendStatusHistory(entry);
+        complaintRepository.appendStatusHistory(entry);
     }
 
     private void persistAndRecord(Complaint c, String note) {
-        fileManager.saveComplaints(complaints);
+        complaintRepository.saveComplaints(complaints);
         recordHistory(c, c.getStatus(), note);
         AppLogger.log(note + " [" + c.getComplaintId() + "]");
     }

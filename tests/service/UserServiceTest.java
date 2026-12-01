@@ -1,18 +1,21 @@
 package service;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import exception.DuplicateUserException;
 import exception.InvalidCredentialsException;
 import exception.InvalidInputException;
 import model.User;
 import model.UserRole;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import repository.FileManager;
-
-import java.util.ArrayList;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
+import repository.UserRepository;
 
 class UserServiceTest {
 
@@ -114,7 +117,7 @@ class UserServiceTest {
                 ));
     }
 
-    private static class MemoryUserStorage extends FileManager {
+    private static class MemoryUserStorage implements UserRepository {
 
         private List<User> users = new ArrayList<>();
 

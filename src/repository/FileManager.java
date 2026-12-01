@@ -1,12 +1,24 @@
 package repository;
 
-import model.*;
-import utility.ValidationUtil;
-
-import java.io.*;
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.PrintWriter;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+
+import model.Complaint;
+import model.ComplaintCategory;
+import model.ComplaintPriority;
+import model.ComplaintStatus;
+import model.Feedback;
+import model.StatusHistoryEntry;
+import model.User;
+import model.UserRole;
+import utility.ValidationUtil;
 
 /**
  * FileManager is the REPOSITORY layer of the application.
@@ -18,7 +30,7 @@ import java.util.List;
  * A simple pipe "|" delimited text format is used so the files are
  * easy to open and inspect in any text editor.
  */
-public class FileManager {
+public class FileManager implements UserRepository, ComplaintRepository {
 
     private static final String DATA_DIR = "data";
     private static final String USERS_FILE = DATA_DIR + "/users.dat";

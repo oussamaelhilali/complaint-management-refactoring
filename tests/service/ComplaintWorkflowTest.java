@@ -16,7 +16,7 @@ import model.ComplaintPriority;
 import model.ComplaintStatus;
 import model.Feedback;
 import model.StatusHistoryEntry;
-import repository.FileManager;
+import repository.ComplaintRepository;
 
 class ComplaintWorkflowTest {
 
@@ -133,7 +133,7 @@ class ComplaintWorkflowTest {
         );
     }
 
-    private static class MemoryComplaintStorage extends FileManager {
+    private static class MemoryComplaintStorage implements ComplaintRepository {
 
         private List<Complaint> complaints = new ArrayList<>();
         private final List<StatusHistoryEntry> history = new ArrayList<>();

@@ -114,8 +114,25 @@ storage error handling.
 
 This is a planned design, not an implemented change.
 
+## First storage refactoring — December 1, 2026
+
+Implemented UserRepository and ComplaintRepository interfaces.
+
+UserService and ComplaintService now receive repository interfaces
+through their constructors. FileManager implements both interfaces,
+while test storage classes implement the interfaces directly.
+
+This applies Dependency Inversion and Interface Segregation.
+Constructor injection supplies the chosen storage implementation.
+
+All 16 baseline tests passed after the changes. Rejection tests also
+check that forbidden operations do not attempt to write data.
+
+FileManager still handles all file storage. Separating its responsibilities
+and improving persistence reliability remain future tasks.
+
 ## Next steps
 
-Begin refactoring storage dependencies through repository interfaces.
-Keep these baseline tests passing, adapt their storage substitutes,
-and add tests for persistence and confirmed defects as work progresses.
+Separate file storage responsibilities and improve persistence reliability.
+Keep the baseline tests passing and add persistence tests using temporary
+files. Continue refactoring complaint rules and console responsibilities.

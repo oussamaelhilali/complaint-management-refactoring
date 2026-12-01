@@ -1,33 +1,33 @@
 package service;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
 import exception.DuplicateUserException;
 import exception.InvalidCredentialsException;
 import exception.InvalidInputException;
 import model.User;
 import model.UserRole;
-import repository.FileManager;
+import repository.UserRepository;
 import utility.AppLogger;
 import utility.IdGenerator;
 import utility.ValidationUtil;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-
 /**
  * UserService contains all the BUSINESS LOGIC around users:
  * registration, login and lookup. It keeps an in-memory list of users
- * (loaded once at startup) and asks FileManager to persist any change,
+ * (loaded once at startup) and asks UserRepository to persist any change,
  * so the rest of the app never talks to files directly.
  */
 public class UserService {
 
     private final List<User> users;
-    private final FileManager fileManager;
+    private final UserRepository userRepository;
 
-    public UserService(FileManager fileManager) {
-        this.fileManager = fileManager;
-        this.users = new ArrayList<>(fileManager.loadUsers());
+    public UserService(UserRepository userRepository) {
+        this.userRepository = userRepository;
+        this.users = new ArrayList<>(userRepository.loadUsers());
 
         // Make sure the counter for new IDs continues after the highest
         // existing user id, even after restarting the application.
@@ -47,7 +47,7 @@ public class UserService {
             User admin = new User(IdGenerator.nextUserId(), "System Admin",
                     "admin@system.com", "Admin@123", UserRole.ADMIN);
             users.add(admin);
-            fileManager.saveUsers(users);
+            userRepository.saveUsers(users);
             AppLogger.log("Default admin account created (admin@system.com / Admin@123)");
             System.out.println("NOTE: A default admin account was created:");
             System.out.println("      Email: admin@system.com | Password: Admin@123");
@@ -76,7 +76,7 @@ public class UserService {
 
         User user = new User(IdGenerator.nextUserId(), name.trim(), email.trim(), password, UserRole.USER);
         users.add(user);
-        fileManager.saveUsers(users);
+        userRepository.saveUsers(users);
         AppLogger.log("New user registered: " + user.getUserId() + " (" + user.getEmail() + ")");
         return user;
     }
