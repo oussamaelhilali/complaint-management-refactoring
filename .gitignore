@@ -23,3 +23,4 @@ logs/*.log
 # folder itself is still tracked by git even though its contents are.
 data/*.dat
 !data/.gitkeep
+.vscode/
