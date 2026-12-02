@@ -6,6 +6,7 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,18 +18,13 @@ import model.ComplaintStatus;
 import model.Feedback;
 import model.StatusHistoryEntry;
 import model.User;
-import model.UserRole;
 import utility.ValidationUtil;
-
 /**
- * FileManager is the REPOSITORY layer of the application.
- * It is the only class that talks directly to the file system
- * (data/users.dat, data/complaints.dat, data/status_history.dat,
- * data/feedback.dat), keeping FILE HANDLING logic separate from
- * business logic (which lives in the service package).
+ * Coordinates storage initialization and delegates user persistence
+ * to FileUserRepository. Complaint, history, and feedback storage
+ * remain here until their extraction.
  *
- * A simple pipe "|" delimited text format is used so the files are
- * easy to open and inspect in any text editor.
+ * Files use a pipe-delimited text format.
  */
 public class FileManager implements UserRepository, ComplaintRepository {
 
@@ -40,6 +36,8 @@ public class FileManager implements UserRepository, ComplaintRepository {
 
     private static final String DELIM = "\\|";     // used for splitting (regex)
     private static final String SEP = "|";         // used for joining
+    private final UserRepository userRepository =
+        new FileUserRepository(Path.of(DATA_DIR));
 
     /** Makes sure the data folder and data files exist before the app uses them. */
     public void initStorage() {
@@ -69,37 +67,15 @@ public class FileManager implements UserRepository, ComplaintRepository {
     // ---------------------------------------------------------------
 
     /** Loads every user from data/users.dat into memory. */
+    @Override
     public List<User> loadUsers() {
-        List<User> users = new ArrayList<>();
-        try (BufferedReader reader = new BufferedReader(new FileReader(USERS_FILE))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                if (line.trim().isEmpty()) continue;
-                String[] parts = line.split(DELIM, -1);
-                if (parts.length < 5) continue; // skip corrupted/incomplete lines
-                User u = new User(parts[0], parts[1], parts[2], parts[3], UserRole.valueOf(parts[4]));
-                users.add(u);
-            }
-        } catch (IOException e) {
-            System.out.println("Warning: could not read users file (" + e.getMessage() + ")");
-        }
-        return users;
+        return userRepository.loadUsers();
     }
 
     /** Overwrites data/users.dat with the full, current list of users. */
+    @Override
     public void saveUsers(List<User> users) {
-        try (PrintWriter writer = new PrintWriter(new FileWriter(USERS_FILE, false))) {
-            for (User u : users) {
-                writer.println(String.join(SEP,
-                        u.getUserId(),
-                        ValidationUtil.sanitizeForFile(u.getName()),
-                        ValidationUtil.sanitizeForFile(u.getEmail()),
-                        u.getPassword(),
-                        u.getRole().name()));
-            }
-        } catch (IOException e) {
-            System.out.println("Warning: could not save users file (" + e.getMessage() + ")");
-        }
+        userRepository.saveUsers(users);
     }
 
     // ---------------------------------------------------------------

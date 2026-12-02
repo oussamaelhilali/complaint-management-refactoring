@@ -131,6 +131,29 @@ check that forbidden operations do not attempt to write data.
 FileManager still handles all file storage. Separating its responsibilities
 and improving persistence reliability remain future tasks.
 
+## User storage extraction — December 2, 2026
+
+Extracted user-file reading and writing into FileUserRepository.
+FileManager now delegates its user operations to this class.
+
+FileUserRepository receives a directory through its constructor.
+The application uses the existing data directory, while persistence
+tests use JUnit temporary directories.
+
+This improves Single Responsibility by separating user persistence
+from complaint, history, and feedback storage.
+
+Three persistence tests verify:
+
+- Saved user fields can be loaded by a new repository instance.
+- Saving again replaces previously saved users.
+- Saving an empty list clears previously saved users.
+
+Observed result: 19 tests, 0 failures, 0 errors, 0 skipped.
+
+The existing file format and error handling are preserved.
+Storage error handling still needs improvement.
+
 ## Next steps
 
 Separate file storage responsibilities and improve persistence reliability.
