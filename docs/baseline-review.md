@@ -154,8 +154,31 @@ Observed result: 19 tests, 0 failures, 0 errors, 0 skipped.
 The existing file format and error handling are preserved.
 Storage error handling still needs improvement.
 
+## Complaint storage extraction — December 2, 2026
+
+Moved complaint, status history, and feedback persistence into
+FileComplaintRepository. Its constructor receives the storage directory.
+
+FileManager now initializes storage and delegates persistence to
+FileUserRepository and FileComplaintRepository.
+
+This continues the Single Responsibility refactoring while preserving
+the existing file formats and behavior.
+
+Three new temporary-file tests verify:
+
+- Complaint details and original timestamps survive saving and loading.
+- Appending history preserves earlier entries and their timestamps.
+- Appending feedback preserves earlier ratings and comments.
+
+Observed result: 22 tests, 0 failures, 0 errors, 0 skipped.
+
+The feedback timestamp defect remains unfixed at this checkpoint.
+It will be addressed separately with a regression test.
+
 ## Next steps
 
-Separate file storage responsibilities and improve persistence reliability.
-Keep the baseline tests passing and add persistence tests using temporary
-files. Continue refactoring complaint rules and console responsibilities.
+Fix feedback timestamp persistence with a regression test while keeping
+older feedback records readable. Then improve storage error handling
+and continue refactoring complaint lifecycle rules and console
+responsibilities. Keep all existing tests passing throughout.
