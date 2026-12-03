@@ -4,10 +4,12 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import exception.UnauthorizedActionException;
+
 /**
- * Complaint represents a single complaint raised by a user.
- * Demonstrates ENCAPSULATION (private fields + getters/setters),
- * date/time handling, and composition (holds a list of status history entries).
+ * Complaint represents a single complaint raised by a user. Demonstrates
+ * ENCAPSULATION (private fields + getters/setters), date/time handling, and
+ * composition (holds a list of status history entries).
  */
 public class Complaint {
 
@@ -28,7 +30,7 @@ public class Complaint {
     private List<StatusHistoryEntry> statusHistory = new ArrayList<>();
 
     public Complaint(String complaintId, String userId, String title, String description,
-                      ComplaintCategory category, ComplaintPriority priority) {
+            ComplaintCategory category, ComplaintPriority priority) {
         this.complaintId = complaintId;
         this.userId = userId;
         this.title = title;
@@ -40,6 +42,36 @@ public class Complaint {
         this.updatedDate = this.createdDate;
         this.assignedPerson = "Not Assigned";
         this.resolution = "Pending";
+    }
+
+    /**
+     * Reconstructs an existing complaint from storage. Loading saved state is
+     * separate from performing a new transition.
+     */
+    public static Complaint fromStoredData(
+            String complaintId,
+            String userId,
+            String title,
+            String description,
+            ComplaintCategory category,
+            ComplaintPriority priority,
+            ComplaintStatus status,
+            LocalDateTime createdDate,
+            LocalDateTime updatedDate,
+            String assignedPerson,
+            String resolution) {
+
+        Complaint complaint = new Complaint(
+                complaintId, userId, title, description, category, priority
+        );
+
+        complaint.status = java.util.Objects.requireNonNull(status, "status");
+        complaint.createdDate = createdDate;
+        complaint.updatedDate = updatedDate;
+        complaint.assignedPerson = assignedPerson;
+        complaint.resolution = resolution;
+
+        return complaint;
     }
 
     public String getComplaintId() {
@@ -86,9 +118,20 @@ public class Complaint {
         return status;
     }
 
-    public void setStatus(ComplaintStatus status) {
-        this.status = status;
-        this.updatedDate = LocalDateTime.now();
+    public void transitionTo(ComplaintStatus next)
+            throws UnauthorizedActionException {
+
+        if (!status.canTransitionTo(next)) {
+            String nextName = next == null ? "null" : next.display();
+
+            throw new UnauthorizedActionException(
+                    "Invalid status change: cannot move from "
+                    + status.display() + " to " + nextName + "."
+            );
+        }
+
+        this.status = next;
+        touchUpdatedDate();
     }
 
     public LocalDateTime getCreatedDate() {
@@ -104,9 +147,8 @@ public class Complaint {
     }
 
     /**
-     * Restores the exact created/updated timestamps when a complaint is
-     * loaded back from the data file (otherwise the constructor would
-     * always stamp it with the current time). Used only by FileManager.
+     * Sets explicit timestamps when preparing complaint data.
+     * Stored complaints are reconstructed through fromStoredData().
      */
     public void restoreDates(LocalDateTime createdDate, LocalDateTime updatedDate) {
         this.createdDate = createdDate;
@@ -147,12 +189,12 @@ public class Complaint {
 
     @Override
     public String toString() {
-        return "Complaint{" +
-                "complaintId='" + complaintId + '\'' +
-                ", title='" + title + '\'' +
-                ", category=" + category +
-                ", priority=" + priority +
-                ", status=" + status +
-                '}';
+        return "Complaint{"
+                + "complaintId='" + complaintId + '\''
+                + ", title='" + title + '\''
+                + ", category=" + category
+                + ", priority=" + priority
+                + ", status=" + status
+                + '}';
     }
 }

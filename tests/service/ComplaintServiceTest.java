@@ -96,8 +96,9 @@ class ComplaintServiceTest {
     }
 
     @Test
-    void feedbackFromAnotherUserIsRejected() {
-        complaint.setStatus(ComplaintStatus.RESOLVED);
+    void feedbackFromAnotherUserIsRejected() throws Exception {
+        complaint.transitionTo(ComplaintStatus.IN_PROGRESS);
+        complaint.transitionTo(ComplaintStatus.RESOLVED);
 
         assertThrows(
                 UnauthorizedActionException.class,

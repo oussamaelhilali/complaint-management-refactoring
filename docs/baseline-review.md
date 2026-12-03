@@ -212,8 +212,36 @@ lifecycle rules: 10 allowed transitions and 26 forbidden transitions.
 
 Observed result: 60 tests, 0 failures, 0 errors.
 
+## Complaint-controlled transitions — December 3, 2026
+
+Replaced the unrestricted status setter with Complaint.transitionTo().
+The complaint delegates transition permission to its current status,
+rejects forbidden changes, and updates its timestamp after acceptance.
+
+This completes the enum-based State implementation:
+
+- Complaint is the context.
+- ComplaintState defines transition behavior.
+- ComplaintStatus constants provide state-specific implementations.
+
+Enum states suit this small, fixed lifecycle and avoid six separate
+state classes. Adding another state still requires updating the enum
+and its transition tests.
+
+File loading uses Complaint.fromStoredData() to reconstruct an existing
+state and its original timestamps without replaying lifecycle actions.
+
+Services no longer contain a separate transition-validation helper.
+Tests now prepare resolved complaints through allowed transitions.
+
+Four additional domain tests verify accepted transitions, rejected
+transitions, null rejection, and restoration of a Closed complaint.
+Rejected transitions preserve status and the update timestamp.
+
+Observed result: 64 tests, 0 failures, 0 errors.
+
 ## Next steps
 
-Make Complaint enforce state transitions and provide a separate way
-to restore saved complaint data. Then improve storage error handling
-and console responsibilities, and complete UML, CI/CD, and the report.
+Improve storage error handling and separate console responsibilities.
+Document the implemented patterns and update UML, then complete
+CI/CD, the README, the report, and final verification.

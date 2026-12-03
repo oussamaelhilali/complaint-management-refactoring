@@ -22,7 +22,7 @@ class FileComplaintRepositoryTest {
     Path directory;
 
     @Test
-    void savedComplaintRetainsItsDetailsAndDates() {
+    void savedComplaintRetainsItsDetailsAndDates() throws Exception {
         FileComplaintRepository repository =
                 new FileComplaintRepository(directory);
 
@@ -37,7 +37,8 @@ class FileComplaintRepositoryTest {
         LocalDateTime created = LocalDateTime.of(2026, 11, 30, 10, 0);
         LocalDateTime updated = created.plusHours(2);
 
-        complaint.setStatus(ComplaintStatus.RESOLVED);
+        complaint.transitionTo(ComplaintStatus.IN_PROGRESS);
+        complaint.transitionTo(ComplaintStatus.RESOLVED);
         complaint.setAssignedPerson("Network Team");
         complaint.setResolution("Restarted the router.");
         complaint.restoreDates(created, updated);

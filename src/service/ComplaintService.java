@@ -124,9 +124,8 @@ public class ComplaintService {
             throw new InvalidInputException("Assigned person's name looks invalid.");
         }
         Complaint c = requireById(complaintId);
-        checkTransition(c.getStatus(), ComplaintStatus.ASSIGNED);
+        c.transitionTo(ComplaintStatus.ASSIGNED);
         c.setAssignedPerson(assignedPerson.trim());
-        c.setStatus(ComplaintStatus.ASSIGNED);
         persistAndRecord(c, "Assigned to " + assignedPerson.trim() + ".");
     }
 
@@ -148,8 +147,7 @@ public class ComplaintService {
     public void startProgress(String complaintId)
             throws ComplaintNotFoundException, UnauthorizedActionException {
         Complaint c = requireById(complaintId);
-        checkTransition(c.getStatus(), ComplaintStatus.IN_PROGRESS);
-        c.setStatus(ComplaintStatus.IN_PROGRESS);
+        c.transitionTo(ComplaintStatus.IN_PROGRESS);
         persistAndRecord(c, "Work started on the complaint.");
     }
 
@@ -161,9 +159,8 @@ public class ComplaintService {
             throw new InvalidInputException("Resolution note cannot be empty.");
         }
         Complaint c = requireById(complaintId);
-        checkTransition(c.getStatus(), ComplaintStatus.RESOLVED);
+        c.transitionTo(ComplaintStatus.RESOLVED);
         c.setResolution(resolutionText.trim());
-        c.setStatus(ComplaintStatus.RESOLVED);
         persistAndRecord(c, "Resolution added: " + resolutionText.trim());
     }
 
@@ -175,9 +172,8 @@ public class ComplaintService {
             throw new InvalidInputException("Rejection reason cannot be empty.");
         }
         Complaint c = requireById(complaintId);
-        checkTransition(c.getStatus(), ComplaintStatus.REJECTED);
+        c.transitionTo(ComplaintStatus.REJECTED);
         c.setResolution("Rejected - " + reason.trim());
-        c.setStatus(ComplaintStatus.REJECTED);
         persistAndRecord(c, "Complaint rejected: " + reason.trim());
     }
 
@@ -185,8 +181,7 @@ public class ComplaintService {
     public void closeComplaint(String complaintId)
             throws ComplaintNotFoundException, UnauthorizedActionException {
         Complaint c = requireById(complaintId);
-        checkTransition(c.getStatus(), ComplaintStatus.CLOSED);
-        c.setStatus(ComplaintStatus.CLOSED);
+        c.transitionTo(ComplaintStatus.CLOSED);
         persistAndRecord(c, "Complaint closed.");
     }
 
@@ -197,8 +192,7 @@ public class ComplaintService {
     public void updateStatus(String complaintId, ComplaintStatus newStatus, String note)
             throws ComplaintNotFoundException, UnauthorizedActionException {
         Complaint c = requireById(complaintId);
-        checkTransition(c.getStatus(), newStatus);
-        c.setStatus(newStatus);
+        c.transitionTo(newStatus);
         persistAndRecord(c, ValidationUtil.isNullOrEmpty(note) ? ("Status changed to " + newStatus.display()) : note);
     }
 
@@ -231,20 +225,6 @@ public class ComplaintService {
     // ---------------------------------------------------------------
     // INTERNAL HELPERS
     // ---------------------------------------------------------------
-
-    /** Enforces a simple, valid complaint life-cycle state machine. */
-    private void checkTransition(ComplaintStatus current, ComplaintStatus next)
-            throws UnauthorizedActionException {
-
-        if (!current.canTransitionTo(next)) {
-            String nextName = next == null ? "null" : next.display();
-
-            throw new UnauthorizedActionException(
-                    "Invalid status change: cannot move from "
-                            + current.display() + " to " + nextName + "."
-            );
-        }
-    }
 
     private void recordHistory(Complaint c, ComplaintStatus status, String note) {
         StatusHistoryEntry entry = new StatusHistoryEntry(c.getComplaintId(), status, LocalDateTime.now(), note);
