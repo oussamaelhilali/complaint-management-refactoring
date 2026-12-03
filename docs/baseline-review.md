@@ -240,8 +240,29 @@ Rejected transitions preserve status and the update timestamp.
 
 Observed result: 64 tests, 0 failures, 0 errors.
 
+## Console startup separation — December 3, 2026
+
+Moved console menus and interaction handlers from Main into
+ConsoleApplication.
+
+Main now creates storage and services, supplies the services to
+ConsoleApplication through its constructor, and starts the interface.
+
+This separates application startup from console interaction,
+supporting Single Responsibility and constructor injection.
+
+Verification:
+
+- Clean Maven package completed successfully.
+- All 64 automated tests passed.
+- The packaged JAR displayed the main menu and exited through option 4.
+
+The manual check covered startup and exit. It did not exercise every
+menu action. Complaint display remains inside ConsoleApplication
+and is the next extraction task.
+
 ## Next steps
 
-Improve storage error handling and separate console responsibilities.
-Document the implemented patterns and update UML, then complete
-CI/CD, the README, the report, and final verification.
+Extract complaint display into a focused, testable class.
+Improve storage error handling, then complete pattern documentation,
+UML, CI/CD, the README, the report, and final verification.
