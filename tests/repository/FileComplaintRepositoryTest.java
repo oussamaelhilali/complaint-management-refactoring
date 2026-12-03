@@ -1,5 +1,6 @@
 package repository;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -123,5 +124,59 @@ class FileComplaintRepositoryTest {
         assertEquals("USR1003", loaded.get(1).getUserId());
         assertEquals(4, loaded.get(1).getRating());
         assertEquals("Problem resolved.", loaded.get(1).getComment());
+    }
+    @Test
+    void feedbackTimestampSurvivesSavingAndLoading() throws Exception {
+        FileComplaintRepository repository =
+                new FileComplaintRepository(directory);
+
+        Feedback original = new Feedback(
+                "CMP1001", "USR1002", 5, "The WiFi works again."
+        );
+
+        repository.appendFeedback(original);
+
+        String savedLine = Files.readString(
+                directory.resolve("feedback.dat")
+        ).strip();
+
+        String[] fields = savedLine.split("\\|", -1);
+
+        assertEquals(
+                5,
+                fields.length,
+                "Feedback storage must include the original timestamp."
+        );
+
+        assertEquals(
+                original.getGivenOn().toString(),
+                fields[4]
+        );
+
+        List<Feedback> loaded =
+                new FileComplaintRepository(directory).loadFeedback();
+
+        assertEquals(1, loaded.size());
+        assertEquals(original.getGivenOn(), loaded.get(0).getGivenOn());
+    }
+    @Test
+    void olderFeedbackWithoutTimestampRemainsReadable() throws Exception {
+        Files.writeString(
+                directory.resolve("feedback.dat"),
+                "CMP1001|USR1002|5|The WiFi works again."
+                        + System.lineSeparator()
+        );
+
+        List<Feedback> loaded =
+                new FileComplaintRepository(directory).loadFeedback();
+
+        assertEquals(1, loaded.size());
+        assertEquals("CMP1001", loaded.get(0).getComplaintId());
+        assertEquals("USR1002", loaded.get(0).getUserId());
+        assertEquals(5, loaded.get(0).getRating());
+        assertEquals("The WiFi works again.", loaded.get(0).getComment());
+        org.junit.jupiter.api.Assertions.assertNull(
+                loaded.get(0).getGivenOn()
+        );
     }
 }

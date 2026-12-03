@@ -176,9 +176,27 @@ Observed result: 22 tests, 0 failures, 0 errors, 0 skipped.
 The feedback timestamp defect remains unfixed at this checkpoint.
 It will be addressed separately with a regression test.
 
+## Feedback timestamp correction — December 3, 2026
+
+A regression test first reproduced the defect: feedback storage contained
+four fields instead of five, omitting the submission timestamp.
+
+Added a Feedback constructor that accepts the original timestamp.
+FileComplaintRepository now writes that timestamp as a fifth field
+and restores it when loading.
+
+Older four-field records remain readable. Their missing timestamps
+are represented as unknown and displayed as "Unknown", because the
+original date cannot be recovered.
+
+Before correction: 23 tests, 1 failure, 0 errors.
+After correction: 24 tests, 0 failures, 0 errors.
+
+The regression test protects timestamp persistence, and a compatibility
+test protects loading older records.
+
 ## Next steps
 
-Fix feedback timestamp persistence with a regression test while keeping
-older feedback records readable. Then improve storage error handling
-and continue refactoring complaint lifecycle rules and console
-responsibilities. Keep all existing tests passing throughout.
+Improve storage error handling, then refactor complaint lifecycle rules
+and console responsibilities. Keep existing tests passing, document
+justified design patterns, and complete UML, CI/CD, and the final report.

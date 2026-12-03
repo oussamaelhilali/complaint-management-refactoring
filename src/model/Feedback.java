@@ -3,25 +3,29 @@ package model;
 import java.time.LocalDateTime;
 
 /**
- * Feedback represents the rating and comment a user gives after
- * their complaint has been resolved. Backs the "feedback" part
- * of the Data Layer and the "Feedback and Complaint Closure" step
- * of the complaint lifecycle.
+ * Feedback records a complaint owner's rating, comment, and submission date.
+ * Older stored records may have an unknown submission date.
  */
 public class Feedback {
 
     private String complaintId;
     private String userId;
-    private int rating;        // 1 (poor) to 5 (excellent)
+    private int rating;
     private String comment;
     private LocalDateTime givenOn;
 
-    public Feedback(String complaintId, String userId, int rating, String comment) {
+    public Feedback(String complaintId, String userId,
+                    int rating, String comment) {
+        this(complaintId, userId, rating, comment, LocalDateTime.now());
+    }
+
+    public Feedback(String complaintId, String userId,
+                    int rating, String comment, LocalDateTime givenOn) {
         this.complaintId = complaintId;
         this.userId = userId;
         this.rating = rating;
         this.comment = comment;
-        this.givenOn = LocalDateTime.now();
+        this.givenOn = givenOn;
     }
 
     public String getComplaintId() {
@@ -46,6 +50,8 @@ public class Feedback {
 
     @Override
     public String toString() {
-        return "Rating: " + rating + "/5, Comment: " + comment + " (on " + givenOn + ")";
+        String date = givenOn == null ? "Unknown" : givenOn.toString();
+        return "Rating: " + rating + "/5, Comment: "
+                + comment + " (on " + date + ")";
     }
 }

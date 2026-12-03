@@ -125,32 +125,68 @@ public class FileComplaintRepository implements ComplaintRepository {
     // FEEDBACK
     // ---------------------------------------------------------------
 
+    @Override
     public List<Feedback> loadFeedback() {
-        List<Feedback> list = new ArrayList<>();
-        try (BufferedReader reader = new BufferedReader(new FileReader(feedbackFile))) {
+        List<Feedback> feedback = new ArrayList<>();
+
+        try (BufferedReader reader =
+                    new BufferedReader(new FileReader(feedbackFile))) {
             String line;
+
             while ((line = reader.readLine()) != null) {
-                if (line.trim().isEmpty()) continue;
-                String[] p = line.split(DELIM, -1);
-                if (p.length < 4) continue;
-                list.add(new Feedback(p[0], p[1], Integer.parseInt(p[2]), p[3]));
+                if (line.trim().isEmpty()) {
+                    continue;
+                }
+
+                String[] parts = line.split(DELIM, -1);
+                if (parts.length < 4) {
+                    continue;
+                }
+
+                LocalDateTime givenOn = null;
+                if (parts.length >= 5 && !parts[4].isBlank()) {
+                    givenOn = LocalDateTime.parse(parts[4]);
+                }
+
+                feedback.add(new Feedback(
+                        parts[0],
+                        parts[1],
+                        Integer.parseInt(parts[2]),
+                        parts[3],
+                        givenOn
+                ));
             }
         } catch (IOException e) {
-            System.out.println("Warning: could not read feedback file (" + e.getMessage() + ")");
+            System.out.println(
+                    "Warning: could not read feedback file ("
+                            + e.getMessage() + ")"
+            );
         }
-        return list;
+
+        return feedback;
     }
 
     /** Appends one new feedback record without rewriting the whole file. */
+    @Override
     public void appendFeedback(Feedback feedback) {
-        try (PrintWriter writer = new PrintWriter(new FileWriter(feedbackFile, true))) {
+        try (PrintWriter writer =
+                    new PrintWriter(new FileWriter(feedbackFile, true))) {
+            String date = feedback.getGivenOn() == null
+                    ? ""
+                    : feedback.getGivenOn().toString();
+
             writer.println(String.join(SEP,
                     feedback.getComplaintId(),
                     feedback.getUserId(),
                     String.valueOf(feedback.getRating()),
-                    ValidationUtil.sanitizeForFile(feedback.getComment())));
+                    ValidationUtil.sanitizeForFile(feedback.getComment()),
+                    date
+            ));
         } catch (IOException e) {
-            System.out.println("Warning: could not append to feedback file (" + e.getMessage() + ")");
+            System.out.println(
+                    "Warning: could not append to feedback file ("
+                            + e.getMessage() + ")"
+            );
         }
     }
 }
