@@ -1,33 +1,69 @@
 package model;
 
 /**
- * ComplaintStatus represents every stage a complaint can be in
- * during its lifecycle, from creation to closure.
- *
- * Lifecycle (typical path):
- * OPEN -> ASSIGNED -> IN_PROGRESS -> RESOLVED -> CLOSED
- * (A complaint can also be REJECTED instead of being resolved.)
+ * Each status supplies its own allowed-transition behavior.
  */
-public enum ComplaintStatus {
-    OPEN,          // complaint has just been submitted by the user
-    ASSIGNED,      // admin has assigned the complaint to a person
-    IN_PROGRESS,   // work on the complaint has started
-    RESOLVED,      // admin has provided a resolution
-    CLOSED,        // complaint is fully closed (after resolution/rejection)
-    REJECTED;      // admin has rejected the complaint as invalid/duplicate
+public enum ComplaintStatus implements ComplaintState {
 
-    /**
-     * Nicely formats the enum name for console display,
-     * e.g. IN_PROGRESS -> "In Progress".
-     */
-    public String display() {
-        String[] parts = this.name().split("_");
-        StringBuilder sb = new StringBuilder();
-        for (String p : parts) {
-            sb.append(Character.toUpperCase(p.charAt(0)))
-              .append(p.substring(1).toLowerCase())
-              .append(" ");
+    OPEN {
+        @Override
+        public boolean canTransitionTo(ComplaintStatus next) {
+            return next == ASSIGNED
+                    || next == IN_PROGRESS
+                    || next == REJECTED;
         }
-        return sb.toString().trim();
+    },
+
+    ASSIGNED {
+        @Override
+        public boolean canTransitionTo(ComplaintStatus next) {
+            return next == IN_PROGRESS
+                    || next == RESOLVED
+                    || next == REJECTED;
+        }
+    },
+
+    IN_PROGRESS {
+        @Override
+        public boolean canTransitionTo(ComplaintStatus next) {
+            return next == RESOLVED || next == REJECTED;
+        }
+    },
+
+    RESOLVED {
+        @Override
+        public boolean canTransitionTo(ComplaintStatus next) {
+            return next == CLOSED;
+        }
+    },
+
+    CLOSED {
+        @Override
+        public boolean canTransitionTo(ComplaintStatus next) {
+            return false;
+        }
+    },
+
+    REJECTED {
+        @Override
+        public boolean canTransitionTo(ComplaintStatus next) {
+            return next == CLOSED;
+        }
+    };
+
+    @Override
+    public abstract boolean canTransitionTo(ComplaintStatus next);
+
+    public String display() {
+        String[] parts = name().split("_");
+        StringBuilder result = new StringBuilder();
+
+        for (String part : parts) {
+            result.append(Character.toUpperCase(part.charAt(0)))
+                    .append(part.substring(1).toLowerCase())
+                    .append(" ");
+        }
+
+        return result.toString().trim();
     }
 }

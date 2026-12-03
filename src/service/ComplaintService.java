@@ -233,35 +233,16 @@ public class ComplaintService {
     // ---------------------------------------------------------------
 
     /** Enforces a simple, valid complaint life-cycle state machine. */
-    private void checkTransition(ComplaintStatus current, ComplaintStatus next) throws UnauthorizedActionException {
-        boolean allowed;
-        switch (current) {
-            case OPEN:
-                allowed = next == ComplaintStatus.ASSIGNED
-                        || next == ComplaintStatus.IN_PROGRESS
-                        || next == ComplaintStatus.REJECTED;
-                break;
-            case ASSIGNED:
-                allowed = next == ComplaintStatus.IN_PROGRESS
-                        || next == ComplaintStatus.RESOLVED
-                        || next == ComplaintStatus.REJECTED;
-                break;
-            case IN_PROGRESS:
-                allowed = next == ComplaintStatus.RESOLVED || next == ComplaintStatus.REJECTED;
-                break;
-            case RESOLVED:
-                allowed = next == ComplaintStatus.CLOSED;
-                break;
-            case REJECTED:
-                allowed = next == ComplaintStatus.CLOSED;
-                break;
-            case CLOSED:
-            default:
-                allowed = false;
-        }
-        if (!allowed) {
+    private void checkTransition(ComplaintStatus current, ComplaintStatus next)
+            throws UnauthorizedActionException {
+
+        if (!current.canTransitionTo(next)) {
+            String nextName = next == null ? "null" : next.display();
+
             throw new UnauthorizedActionException(
-                    "Invalid status change: cannot move from " + current.display() + " to " + next.display() + ".");
+                    "Invalid status change: cannot move from "
+                            + current.display() + " to " + nextName + "."
+            );
         }
     }
 

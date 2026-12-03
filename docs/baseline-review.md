@@ -195,8 +195,25 @@ After correction: 24 tests, 0 failures, 0 errors.
 The regression test protects timestamp persistence, and a compatibility
 test protects loading older records.
 
+## State-specific transition rules — December 3, 2026
+
+Introduced ComplaintState and moved transition behavior into the
+ComplaintStatus enum constants.
+
+ComplaintService now delegates transition permission checks to the
+current status instead of maintaining a large switch statement.
+
+This is the first step toward an enum-based State implementation.
+The next step will make Complaint enforce transitions itself,
+replacing unrestricted status mutation.
+
+A parameterized test checks all 36 status pairs against the original
+lifecycle rules: 10 allowed transitions and 26 forbidden transitions.
+
+Observed result: 60 tests, 0 failures, 0 errors.
+
 ## Next steps
 
-Improve storage error handling, then refactor complaint lifecycle rules
-and console responsibilities. Keep existing tests passing, document
-justified design patterns, and complete UML, CI/CD, and the final report.
+Make Complaint enforce state transitions and provide a separate way
+to restore saved complaint data. Then improve storage error handling
+and console responsibilities, and complete UML, CI/CD, and the report.
