@@ -1,5 +1,6 @@
 package main;
 
+import console.ComplaintPrinter;
 import console.ConsoleApplication;
 import repository.FileManager;
 import service.ComplaintService;
@@ -18,8 +19,14 @@ public class Main {
         ComplaintService complaintService =
                 new ComplaintService(fileManager);
 
-        ConsoleApplication application =
-                new ConsoleApplication(userService, complaintService);
+        ComplaintPrinter complaintPrinter =
+                new ComplaintPrinter(System.out);
+
+        ConsoleApplication application = new ConsoleApplication(
+                userService,
+                complaintService,
+                complaintPrinter
+        );
 
         application.run();
     }

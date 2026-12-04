@@ -1,5 +1,4 @@
 package console;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 import exception.ComplaintNotFoundException;
@@ -11,7 +10,6 @@ import model.Complaint;
 import model.ComplaintCategory;
 import model.ComplaintPriority;
 import model.ComplaintStatus;
-import model.StatusHistoryEntry;
 import model.User;
 import model.UserRole;
 import service.ComplaintService;
@@ -25,17 +23,18 @@ import utility.ConsoleUtil;
  */
 public class ConsoleApplication {
 
-    private final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
-
     private final UserService userService;
     private final ComplaintService complaintService;
+    private final ComplaintPrinter complaintPrinter;
 
     public ConsoleApplication(
             UserService userService,
-            ComplaintService complaintService) {
+            ComplaintService complaintService,
+            ComplaintPrinter complaintPrinter) {
 
         this.userService = userService;
         this.complaintService = complaintService;
+        this.complaintPrinter = complaintPrinter;
     }
 
     public void run() {
@@ -411,36 +410,11 @@ public class ConsoleApplication {
         return values[choice - 1];
     }
 
-    private void printComplaintSummary(Complaint c) {
-        System.out.println(c.getComplaintId() + " | " + c.getTitle()
-                + " | " + c.getCategory().display() + " | " + c.getPriority().display()
-                + " | " + c.getStatus().display() + " | Updated: " + c.getUpdatedDate().format(DATE_FORMAT));
+    private void printComplaintSummary(Complaint complaint) {
+        complaintPrinter.printSummary(complaint);
     }
 
-    private void printComplaintDetails(Complaint c) {
-        ConsoleUtil.printLine();
-        System.out.println("Complaint ID   : " + c.getComplaintId());
-        System.out.println("Raised By      : " + c.getUserId());
-        System.out.println("Title          : " + c.getTitle());
-        System.out.println("Description    : " + c.getDescription());
-        System.out.println("Category       : " + c.getCategory().display());
-        System.out.println("Priority       : " + c.getPriority().display());
-        System.out.println("Status         : " + c.getStatus().display());
-        System.out.println("Created On     : " + c.getCreatedDate().format(DATE_FORMAT));
-        System.out.println("Last Updated   : " + c.getUpdatedDate().format(DATE_FORMAT));
-        System.out.println("Assigned To    : " + c.getAssignedPerson());
-        System.out.println("Resolution     : " + c.getResolution());
-        if (c.getFeedback() != null) {
-            System.out.println("Feedback       : " + c.getFeedback());
-        }
-        System.out.println("Status History :");
-        if (c.getStatusHistory().isEmpty()) {
-            System.out.println("   (no history recorded)");
-        } else {
-            for (StatusHistoryEntry entry : c.getStatusHistory()) {
-                System.out.println("   " + entry);
-            }
-        }
-        ConsoleUtil.printLine();
+    private void printComplaintDetails(Complaint complaint) {
+        complaintPrinter.printDetails(complaint);
     }
 }

@@ -261,8 +261,33 @@ The manual check covered startup and exit. It did not exercise every
 menu action. Complaint display remains inside ConsoleApplication
 and is the next extraction task.
 
+## Complaint display extraction — December 4, 2026
+
+Extracted complaint summary and detail formatting into ComplaintPrinter.
+ConsoleApplication delegates display to this class.
+
+Main supplies the printer through the ConsoleApplication constructor.
+ComplaintPrinter receives a PrintStream, allowing tests to capture output
+without replacing System.out or launching interactive menus.
+
+This separates display formatting from menu interaction, supporting
+Single Responsibility and constructor injection.
+
+Three output tests cover:
+
+- Complaint summary fields and formatted update date.
+- Details without feedback or recorded history.
+- Details containing feedback and status history.
+
+Observed result: 67 tests, 0 failures, 0 errors.
+
+A proposed architecture checkpoint was recorded before this extraction:
+[Proposed architecture](uml/class-proposed.md).
+
+The final architecture diagram remains a separate deliverable.
+
 ## Next steps
 
-Extract complaint display into a focused, testable class.
-Improve storage error handling, then complete pattern documentation,
-UML, CI/CD, the README, the report, and final verification.
+Improve storage error handling and review remaining console
+responsibilities. Complete pattern documentation, final UML,
+CI/CD, the README, the short report, and final verification.
