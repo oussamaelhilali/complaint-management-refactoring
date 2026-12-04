@@ -69,7 +69,6 @@ public class ConsoleApplication {
                     System.out.println("Invalid choice. Please enter a number between 1 and 4.");
             }
         }
-        ConsoleUtil.closeScanner();
     }
 
     // ---------------------------------------------------------------

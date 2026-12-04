@@ -286,8 +286,37 @@ A proposed architecture checkpoint was recorded before this extraction:
 
 The final architecture diagram remains a separate deliverable.
 
+## Storage failure handling — December 4, 2026
+
+Introduced StorageException so repositories report I/O failures
+to callers instead of printing warnings and continuing.
+
+Replaced PrintWriter with BufferedWriter so write and close failures
+can propagate as exceptions. Record separators remain unchanged.
+
+FileManager now reports initialization failures and rejects directories
+where data files are expected. Initialization preserves existing files.
+
+Main catches storage failures, reports the error, closes console input,
+and exits with code 1. Normal exit returns code 0.
+
+Verification includes:
+
+- Eight parameterized repository read/write failure cases.
+- Three storage initialization tests.
+- Two application-process tests for normal exit and startup failure.
+
+The eight repository failure tests were observed failing before
+the correction and passing afterward.
+
+Observed result: 80 tests, 0 failures, 0 errors.
+
+Limitations: this change does not provide transactional writes,
+automatic rollback, or recovery of partially written files.
+Malformed record handling also remains a separate limitation.
+
 ## Next steps
 
-Improve storage error handling and review remaining console
-responsibilities. Complete pattern documentation, final UML,
-CI/CD, the README, the short report, and final verification.
+Configure GitHub Actions to build, test, and publish a downloadable
+build artifact. Complete final UML, pattern documentation, the README,
+the short report, and final verification.

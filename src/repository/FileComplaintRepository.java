@@ -1,15 +1,16 @@
 package repository;
 
 import java.io.BufferedReader;
+import java.io.BufferedWriter;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.io.PrintWriter;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import exception.StorageException;
 import model.Complaint;
 import model.ComplaintCategory;
 import model.ComplaintPriority;
@@ -50,31 +51,30 @@ public class FileComplaintRepository implements ComplaintRepository {
                     continue;
                 }
 
-                String[] p = line.split(DELIM, -1);
-                if (p.length < 11) {
+                String[] parts = line.split(DELIM, -1);
+                if (parts.length < 11) {
                     continue;
                 }
 
                 Complaint complaint = Complaint.fromStoredData(
-                        p[0],
-                        p[1],
-                        p[2],
-                        p[3],
-                        ComplaintCategory.valueOf(p[4]),
-                        ComplaintPriority.valueOf(p[5]),
-                        ComplaintStatus.valueOf(p[6]),
-                        LocalDateTime.parse(p[7]),
-                        LocalDateTime.parse(p[8]),
-                        p[9],
-                        p[10]
+                        parts[0],
+                        parts[1],
+                        parts[2],
+                        parts[3],
+                        ComplaintCategory.valueOf(parts[4]),
+                        ComplaintPriority.valueOf(parts[5]),
+                        ComplaintStatus.valueOf(parts[6]),
+                        LocalDateTime.parse(parts[7]),
+                        LocalDateTime.parse(parts[8]),
+                        parts[9],
+                        parts[10]
                 );
 
                 complaints.add(complaint);
             }
         } catch (IOException e) {
-            System.out.println(
-                    "Warning: could not read complaints file ("
-                            + e.getMessage() + ")"
+            throw new StorageException(
+                    "Could not access complaint storage.", e
             );
         }
 
@@ -83,10 +83,13 @@ public class FileComplaintRepository implements ComplaintRepository {
 
     @Override
     public void saveComplaints(List<Complaint> complaints) {
-        try (PrintWriter writer =
-                     new PrintWriter(new FileWriter(complaintsFile, false))) {
+        try (BufferedWriter writer =
+                     new BufferedWriter(
+                             new FileWriter(complaintsFile, false)
+                     )) {
+
             for (Complaint complaint : complaints) {
-                writer.println(String.join(SEP,
+                writer.write(String.join(SEP,
                         complaint.getComplaintId(),
                         complaint.getUserId(),
                         ValidationUtil.sanitizeForFile(complaint.getTitle()),
@@ -105,11 +108,11 @@ public class FileComplaintRepository implements ComplaintRepository {
                                 complaint.getResolution()
                         )
                 ));
+                writer.newLine();
             }
         } catch (IOException e) {
-            System.out.println(
-                    "Warning: could not save complaints file ("
-                            + e.getMessage() + ")"
+            throw new StorageException(
+                    "Could not access complaint storage.", e
             );
         }
     }
@@ -140,9 +143,8 @@ public class FileComplaintRepository implements ComplaintRepository {
                 ));
             }
         } catch (IOException e) {
-            System.out.println(
-                    "Warning: could not read status history file ("
-                            + e.getMessage() + ")"
+            throw new StorageException(
+                    "Could not access complaint storage.", e
             );
         }
 
@@ -151,18 +153,21 @@ public class FileComplaintRepository implements ComplaintRepository {
 
     @Override
     public void appendStatusHistory(StatusHistoryEntry entry) {
-        try (PrintWriter writer =
-                     new PrintWriter(new FileWriter(historyFile, true))) {
-            writer.println(String.join(SEP,
+        try (BufferedWriter writer =
+                     new BufferedWriter(
+                             new FileWriter(historyFile, true)
+                     )) {
+
+            writer.write(String.join(SEP,
                     entry.getComplaintId(),
                     entry.getStatus().name(),
                     entry.getChangedOn().toString(),
                     ValidationUtil.sanitizeForFile(entry.getNote())
             ));
+            writer.newLine();
         } catch (IOException e) {
-            System.out.println(
-                    "Warning: could not append to status history file ("
-                            + e.getMessage() + ")"
+            throw new StorageException(
+                    "Could not access complaint storage.", e
             );
         }
     }
@@ -199,9 +204,8 @@ public class FileComplaintRepository implements ComplaintRepository {
                 ));
             }
         } catch (IOException e) {
-            System.out.println(
-                    "Warning: could not read feedback file ("
-                            + e.getMessage() + ")"
+            throw new StorageException(
+                    "Could not access complaint storage.", e
             );
         }
 
@@ -210,23 +214,26 @@ public class FileComplaintRepository implements ComplaintRepository {
 
     @Override
     public void appendFeedback(Feedback feedback) {
-        try (PrintWriter writer =
-                     new PrintWriter(new FileWriter(feedbackFile, true))) {
+        try (BufferedWriter writer =
+                     new BufferedWriter(
+                             new FileWriter(feedbackFile, true)
+                     )) {
+
             String date = feedback.getGivenOn() == null
                     ? ""
                     : feedback.getGivenOn().toString();
 
-            writer.println(String.join(SEP,
+            writer.write(String.join(SEP,
                     feedback.getComplaintId(),
                     feedback.getUserId(),
                     String.valueOf(feedback.getRating()),
                     ValidationUtil.sanitizeForFile(feedback.getComment()),
                     date
             ));
+            writer.newLine();
         } catch (IOException e) {
-            System.out.println(
-                    "Warning: could not append to feedback file ("
-                            + e.getMessage() + ")"
+            throw new StorageException(
+                    "Could not access complaint storage.", e
             );
         }
     }

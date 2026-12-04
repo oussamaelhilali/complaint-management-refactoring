@@ -1,10 +1,11 @@
 package repository;
 
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
+import exception.StorageException;
 import model.Complaint;
 import model.Feedback;
 import model.StatusHistoryEntry;
@@ -15,36 +16,46 @@ import model.User;
  */
 public class FileManager implements UserRepository, ComplaintRepository {
 
-    private static final String DATA_DIR = "data";
+    private final Path dataDirectory;
+    private final UserRepository userRepository;
+    private final ComplaintRepository complaintRepository;
 
-    private final UserRepository userRepository =
-            new FileUserRepository(Path.of(DATA_DIR));
-
-    private final ComplaintRepository complaintRepository =
-            new FileComplaintRepository(Path.of(DATA_DIR));
-
-    public void initStorage() {
-        File directory = new File(DATA_DIR);
-        if (!directory.exists()) {
-            directory.mkdirs();
-        }
-
-        createFileIfMissing(DATA_DIR + "/users.dat");
-        createFileIfMissing(DATA_DIR + "/complaints.dat");
-        createFileIfMissing(DATA_DIR + "/status_history.dat");
-        createFileIfMissing(DATA_DIR + "/feedback.dat");
+    public FileManager() {
+        this(Path.of("data"));
     }
 
-    private void createFileIfMissing(String path) {
+    public FileManager(Path dataDirectory) {
+        this.dataDirectory = dataDirectory;
+        this.userRepository = new FileUserRepository(dataDirectory);
+        this.complaintRepository =
+                new FileComplaintRepository(dataDirectory);
+    }
+
+    public void initStorage() {
         try {
-            File file = new File(path);
-            if (!file.exists()) {
-                file.createNewFile();
+            Files.createDirectories(dataDirectory);
+
+            for (String filename : List.of(
+                    "users.dat",
+                    "complaints.dat",
+                    "status_history.dat",
+                    "feedback.dat"
+            )) {
+                Path file = dataDirectory.resolve(filename);
+
+                if (Files.exists(file)) {
+                    if (!Files.isRegularFile(file)) {
+                        throw new IOException(
+                                "Expected a regular file: " + file
+                        );
+                    }
+                } else {
+                    Files.createFile(file);
+                }
             }
         } catch (IOException e) {
-            System.out.println(
-                    "Warning: could not create data file "
-                            + path + " (" + e.getMessage() + ")"
+            throw new StorageException(
+                    "Could not initialize application storage.", e
             );
         }
     }

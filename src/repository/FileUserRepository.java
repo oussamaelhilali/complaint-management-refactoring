@@ -1,14 +1,15 @@
 package repository;
 
 import java.io.BufferedReader;
+import java.io.BufferedWriter;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.io.PrintWriter;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
+import exception.StorageException;
 import model.User;
 import model.UserRole;
 import utility.ValidationUtil;
@@ -48,10 +49,7 @@ public class FileUserRepository implements UserRepository {
                 ));
             }
         } catch (IOException e) {
-            System.out.println(
-                    "Warning: could not read users file ("
-                            + e.getMessage() + ")"
-            );
+            throw new StorageException("Could not access user storage.", e);
         }
 
         return users;
@@ -59,22 +57,23 @@ public class FileUserRepository implements UserRepository {
 
     @Override
     public void saveUsers(List<User> users) {
-        try (PrintWriter writer =
-                     new PrintWriter(new FileWriter(usersFile.toFile(), false))) {
+        try (BufferedWriter writer =
+                     new BufferedWriter(
+                             new FileWriter(usersFile.toFile(), false)
+                     )) {
+
             for (User user : users) {
-                writer.println(String.join("|",
+                writer.write(String.join("|",
                         user.getUserId(),
                         ValidationUtil.sanitizeForFile(user.getName()),
                         ValidationUtil.sanitizeForFile(user.getEmail()),
                         user.getPassword(),
                         user.getRole().name()
                 ));
+                writer.newLine();
             }
         } catch (IOException e) {
-            System.out.println(
-                    "Warning: could not save users file ("
-                            + e.getMessage() + ")"
-            );
+            throw new StorageException("Could not access user storage.", e);
         }
     }
 }

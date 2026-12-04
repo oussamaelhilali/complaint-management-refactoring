@@ -1,0 +1,106 @@
+package main;
+
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.concurrent.TimeUnit;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class ApplicationStartupTest {
+
+    @TempDir
+    Path directory;
+
+    @Test
+    void applicationStartsAndExitsNormally() throws Exception {
+        ApplicationResult result = runApplication(
+                "4" + System.lineSeparator()
+        );
+
+        assertEquals(0, result.exitCode(), result.output());
+        assertTrue(result.output().contains(
+                "ONLINE COMPLAINT MANAGEMENT SYSTEM"
+        ));
+        assertTrue(result.output().contains("Goodbye!"));
+        assertFalse(result.output().contains("Storage error:"));
+    }
+
+    @Test
+    void storageFailureReportsErrorAndExitsWithoutShowingMenu()
+            throws Exception {
+
+        Files.createDirectories(directory.resolve("data/users.dat"));
+
+        ApplicationResult result = runApplication("");
+
+        assertEquals(1, result.exitCode(), result.output());
+        assertTrue(result.output().contains("Storage error:"));
+        assertTrue(result.output().contains("Application stopped."));
+        assertFalse(result.output().contains(
+                "ONLINE COMPLAINT MANAGEMENT SYSTEM"
+        ));
+    }
+
+    private ApplicationResult runApplication(String input) throws Exception {
+        String executable = System.getProperty("os.name")
+                .startsWith("Windows") ? "java.exe" : "java";
+
+        Path javaExecutable = Path.of(
+                System.getProperty("java.home"),
+                "bin",
+                executable
+        );
+
+        Path applicationClasses = Path.of(
+                Main.class.getProtectionDomain()
+                        .getCodeSource()
+                        .getLocation()
+                        .toURI()
+        );
+
+        Process process = new ProcessBuilder(
+                javaExecutable.toString(),
+                "-cp",
+                applicationClasses.toString(),
+                "main.Main"
+        )
+                .directory(directory.toFile())
+                .redirectErrorStream(true)
+                .start();
+
+        try {
+            try (OutputStream inputStream = process.getOutputStream()) {
+                if (!input.isEmpty()) {
+                    inputStream.write(
+                            input.getBytes(StandardCharsets.UTF_8)
+                    );
+                }
+            }
+
+            assertTrue(
+                    process.waitFor(20, TimeUnit.SECONDS),
+                    "Application did not exit within 20 seconds."
+            );
+
+            String output = new String(
+                    process.getInputStream().readAllBytes(),
+                    StandardCharsets.UTF_8
+            );
+
+            return new ApplicationResult(process.exitValue(), output);
+        } finally {
+            if (process.isAlive()) {
+                process.destroyForcibly().waitFor(5, TimeUnit.SECONDS);
+            }
+        }
+    }
+
+    private record ApplicationResult(int exitCode, String output) {
+    }
+}
