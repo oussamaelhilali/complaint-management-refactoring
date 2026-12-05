@@ -407,8 +407,26 @@ Maven clean package succeeded:
 
 Updated the class diagrams and pattern assessment to include Strategy.
 
+## Behavior diagrams and CI verification — December 5, 2026
+
+Added a complaint lifecycle state diagram showing the ten permitted
+status transitions and the initial OPEN state.
+
+Added a submission sequence diagram showing validation, complaint
+creation, storage delegation, history recording, and acknowledgement.
+
+The sequence documentation explicitly records that complaint saving
+and history appending are separate, nontransactional operations.
+
+GitHub Actions succeeded on Ubuntu and Windows for commit 1a7850e,
+producing the application JAR and both test-report artifacts.
+
+Evidence:
+[Successful cross-platform CI run](https://github.com/oussamaelhilali/complaint-management-refactoring/actions/runs/4752670092)
+
+The latest local clean package build passed all 92 tests.
+
 ## Next steps
 
-Complete the behavior diagrams, README, short report, and final
-verification. Ensure the submission repository is accessible
-to the professor.
+Complete the README, short report, and final verification.
+Ensure the submission repository is accessible to the professor.
