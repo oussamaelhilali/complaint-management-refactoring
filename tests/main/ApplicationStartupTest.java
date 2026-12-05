@@ -58,6 +58,47 @@ class ApplicationStartupTest {
         ));
     }
 
+    @Test
+    void registeredCommandsReachUserAndAdminActions() throws Exception {
+        String input = String.join(
+                System.lineSeparator(),
+                "0",
+                "1",
+                "Command User",
+                "command.user@example.com",
+                "Test1234",
+                "2",
+                "command.user@example.com",
+                "Test1234",
+                "2",
+                "5",
+                "3",
+                "admin@system.com",
+                "Admin@123",
+                "1",
+                "10",
+                "4",
+                ""
+        );
+
+        ApplicationResult result = runApplication(input);
+
+        assertEquals(0, result.exitCode(), result.output());
+        assertTrue(result.output().contains(
+                "Invalid choice. Please enter a number between 1 and 4."
+        ));
+        assertTrue(result.output().contains("Registration successful!"));
+        assertTrue(result.output().contains("USER DASHBOARD - Command User"));
+        assertTrue(result.output().contains(
+                "You have not submitted any complaints yet."
+        ));
+        assertTrue(result.output().contains("ADMIN DASHBOARD - System Admin"));
+        assertTrue(result.output().contains(
+                "No complaints have been submitted yet."
+        ));
+        assertTrue(result.output().contains("Goodbye!"));
+    }
+
     private ApplicationResult runApplication(String input) throws Exception {
         String executable = System.getProperty("os.name")
                 .startsWith("Windows") ? "java.exe" : "java";

@@ -354,11 +354,42 @@ Logging failures remain nonfatal warnings.
 
 After correction, the clean package build passed all 80 tests.
 
-The updated GitHub run and newly downloaded artifact still require
-verification after this fix is pushed.
+CI succeeded on Windows and Linux for commit bee8c5c:
+[Verified CI run](https://github.com/oussamaelhilali/complaint-management-refactoring/actions/runs/47463203761).
+
+The JAR downloaded from that run started and exited successfully
+in a fresh directory without logging warnings. It created logs/app.log
+containing application start and exit events.
+
+## Final architecture documentation — December 5, 2026
+
+Documented the implemented application and storage structure, plus
+the complaint lifecycle structure, in uml/class-after.md.
+
+The original and proposed diagrams remain available for comparison.
+The final diagrams describe application code at commit bee8c5c.
+
+Documented Repository, enum-based State, and FileManager's Facade role
+in patterns-and-solid.md, including evidence, tradeoffs, and the
+practical limits of SOLID application.
+
+## Command refactoring — December 5, 2026
+
+Introduced MenuCommand and CommandMenu to separate menu dispatch
+from existing action handlers.
+
+The main, user, and administrator menus now register callbacks.
+Their existing choices and actions are preserved.
+Exit and logout remain under loop control.
+
+Added five CommandMenu tests and one application process test.
+The complete Maven test run passed: 86 tests, no failures or errors.
+
+Updated the architecture diagrams and pattern assessment.
+Strategy for the existing complaint filters is the next refactoring.
 
 ## Next steps
 
-Verify CI and the downloaded JAR after the logging fix.
-Complete final UML, pattern documentation, the README, the short report,
-and final verification.
+Complete the behavior diagrams, README, short report, and final
+verification. Ensure the submission repository is accessible
+to the professor.

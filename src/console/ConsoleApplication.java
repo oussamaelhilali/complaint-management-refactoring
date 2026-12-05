@@ -41,32 +41,29 @@ public class ConsoleApplication {
         AppLogger.log("Application started.");
         ConsoleUtil.printHeader("ONLINE COMPLAINT MANAGEMENT SYSTEM");
 
+        CommandMenu menu = new CommandMenu(System.out);
+        menu.register(1, "Register (New User)", this::handleRegister);
+        menu.register(2, "User Login", () -> handleLogin(UserRole.USER));
+        menu.register(3, "Admin Login", () -> handleLogin(UserRole.ADMIN));
+
         boolean running = true;
         while (running) {
             System.out.println();
-            System.out.println("1. Register (New User)");
-            System.out.println("2. User Login");
-            System.out.println("3. Admin Login");
+            menu.printOptions();
             System.out.println("4. Exit");
+
             int choice = ConsoleUtil.readInt("Enter your choice: ");
 
-            switch (choice) {
-                case 1:
-                    handleRegister();
-                    break;
-                case 2:
-                    handleLogin(UserRole.USER);
-                    break;
-                case 3:
-                    handleLogin(UserRole.ADMIN);
-                    break;
-                case 4:
-                    running = false;
-                    System.out.println("Thank you for using the Complaint Management System. Goodbye!");
-                    AppLogger.log("Application exited safely.");
-                    break;
-                default:
-                    System.out.println("Invalid choice. Please enter a number between 1 and 4.");
+            if (choice == 4) {
+                running = false;
+                System.out.println(
+                        "Thank you for using the Complaint Management System. Goodbye!"
+                );
+                AppLogger.log("Application exited safely.");
+            } else if (!menu.execute(choice)) {
+                System.out.println(
+                        "Invalid choice. Please enter a number between 1 and 4."
+                );
             }
         }
     }
@@ -111,27 +108,32 @@ public class ConsoleApplication {
     // ---------------------------------------------------------------
 
     private void userDashboard(User user) {
+        CommandMenu menu = new CommandMenu(System.out);
+
+        menu.register(1, "Submit New Complaint", () -> submitComplaint(user));
+        menu.register(2, "View My Complaints", () -> viewMyComplaints(user));
+        menu.register(3, "Track Complaint Status", this::trackComplaintStatus);
+        menu.register(
+                4,
+                "Give Feedback on a Resolved Complaint",
+                () -> giveFeedback(user)
+        );
+
         boolean loggedIn = true;
         while (loggedIn) {
             ConsoleUtil.printHeader("USER DASHBOARD - " + user.getName());
-            System.out.println("1. Submit New Complaint");
-            System.out.println("2. View My Complaints");
-            System.out.println("3. Track Complaint Status");
-            System.out.println("4. Give Feedback on a Resolved Complaint");
+            menu.printOptions();
             System.out.println("5. Logout");
+
             int choice = ConsoleUtil.readInt("Enter your choice: ");
 
-            switch (choice) {
-                case 1: submitComplaint(user); break;
-                case 2: viewMyComplaints(user); break;
-                case 3: trackComplaintStatus(); break;
-                case 4: giveFeedback(user); break;
-                case 5:
-                    loggedIn = false;
-                    System.out.println("Logged out successfully.");
-                    break;
-                default:
-                    System.out.println("Invalid choice. Please enter a number between 1 and 5.");
+            if (choice == 5) {
+                loggedIn = false;
+                System.out.println("Logged out successfully.");
+            } else if (!menu.execute(choice)) {
+                System.out.println(
+                        "Invalid choice. Please enter a number between 1 and 5."
+                );
             }
         }
     }
@@ -200,37 +202,41 @@ public class ConsoleApplication {
     // ---------------------------------------------------------------
 
     private void adminDashboard(User admin) {
+        CommandMenu menu = new CommandMenu(System.out);
+
+        menu.register(1, "View All Complaints", this::viewAllComplaints);
+        menu.register(
+                2,
+                "Filter Complaints (Status / Category / Priority)",
+                this::filterComplaints
+        );
+        menu.register(3, "Assign Complaint", this::assignComplaint);
+        menu.register(4, "Change Priority", this::changePriority);
+        menu.register(5, "Start Progress on a Complaint", this::startProgress);
+        menu.register(6, "Add Resolution Note", this::addResolution);
+        menu.register(7, "Reject Complaint", this::rejectComplaint);
+        menu.register(8, "Close Complaint", this::closeComplaint);
+        menu.register(
+                9,
+                "View Complaint History & Feedback",
+                this::viewHistory
+        );
+
         boolean loggedIn = true;
         while (loggedIn) {
             ConsoleUtil.printHeader("ADMIN DASHBOARD - " + admin.getName());
-            System.out.println("1. View All Complaints");
-            System.out.println("2. Filter Complaints (Status / Category / Priority)");
-            System.out.println("3. Assign Complaint");
-            System.out.println("4. Change Priority");
-            System.out.println("5. Start Progress on a Complaint");
-            System.out.println("6. Add Resolution Note");
-            System.out.println("7. Reject Complaint");
-            System.out.println("8. Close Complaint");
-            System.out.println("9. View Complaint History & Feedback");
+            menu.printOptions();
             System.out.println("10. Logout");
+
             int choice = ConsoleUtil.readInt("Enter your choice: ");
 
-            switch (choice) {
-                case 1: viewAllComplaints(); break;
-                case 2: filterComplaints(); break;
-                case 3: assignComplaint(); break;
-                case 4: changePriority(); break;
-                case 5: startProgress(); break;
-                case 6: addResolution(); break;
-                case 7: rejectComplaint(); break;
-                case 8: closeComplaint(); break;
-                case 9: viewHistory(); break;
-                case 10:
-                    loggedIn = false;
-                    System.out.println("Logged out successfully.");
-                    break;
-                default:
-                    System.out.println("Invalid choice. Please enter a number between 1 and 10.");
+            if (choice == 10) {
+                loggedIn = false;
+                System.out.println("Logged out successfully.");
+            } else if (!menu.execute(choice)) {
+                System.out.println(
+                        "Invalid choice. Please enter a number between 1 and 10."
+                );
             }
         }
     }
