@@ -16,6 +16,8 @@ import model.ComplaintStatus;
 import model.Feedback;
 import model.StatusHistoryEntry;
 import repository.ComplaintRepository;
+import service.filter.ComplaintFilter;
+import service.filter.ComplaintFilters;
 import utility.AppLogger;
 import utility.IdGenerator;
 import utility.ValidationUtil;
@@ -100,18 +102,23 @@ public class ComplaintService {
         return complaints;
     }
 
+    public List<Complaint> filter(ComplaintFilter strategy) {
+        return complaints.stream()
+                .filter(strategy::matches)
+                .collect(Collectors.toList());
+    }
+
     public List<Complaint> filterByStatus(ComplaintStatus status) {
-        return complaints.stream().filter(c -> c.getStatus() == status).collect(Collectors.toList());
+        return filter(ComplaintFilters.byStatus(status));
     }
 
     public List<Complaint> filterByCategory(ComplaintCategory category) {
-        return complaints.stream().filter(c -> c.getCategory() == category).collect(Collectors.toList());
+        return filter(ComplaintFilters.byCategory(category));
     }
 
     public List<Complaint> filterByPriority(ComplaintPriority priority) {
-        return complaints.stream().filter(c -> c.getPriority() == priority).collect(Collectors.toList());
+        return filter(ComplaintFilters.byPriority(priority));
     }
-
     // ---------------------------------------------------------------
     // ADMIN ACTIONS
     // ---------------------------------------------------------------

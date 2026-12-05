@@ -388,6 +388,25 @@ The complete Maven test run passed: 86 tests, no failures or errors.
 Updated the architecture diagrams and pattern assessment.
 Strategy for the existing complaint filters is the next refactoring.
 
+## Strategy refactoring — December 5, 2026
+
+Introduced ComplaintFilter and ComplaintFilters for the existing
+status, category, and priority matching rules.
+
+ComplaintService now applies strategies through one filtering method.
+Its original filter methods remain available as delegating wrappers.
+
+The console selects a strategy using its existing filtering choices.
+No new user-facing filtering feature was introduced.
+
+Added six tests covering matching criteria, result order, empty results,
+strategy substitution, and compatibility with the original methods.
+
+Maven clean package succeeded:
+92 tests, no failures, no errors, and no skipped tests.
+
+Updated the class diagrams and pattern assessment to include Strategy.
+
 ## Next steps
 
 Complete the behavior diagrams, README, short report, and final

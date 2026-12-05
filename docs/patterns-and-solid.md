@@ -90,6 +90,56 @@ Tradeoff:
 This adds a small abstraction for fixed menus. Undo and queuing are
 not implemented. Exit and logout remain controlled by the menu loops.
 
+## Strategy — callback-based GoF implementation
+
+Problem:
+ComplaintService repeated the filtering pipeline for status, category,
+and priority. Matching rules were embedded in separate service methods.
+
+Implementation:
+ComplaintFilter defines matches(Complaint).
+ComplaintFilters supplies status, category, and priority strategies
+through lambda implementations.
+
+ComplaintService is the context: filter(ComplaintFilter) applies the
+supplied strategy to its complaints. The original filter methods
+delegate to this common operation.
+
+ConsoleApplication selects the strategy using the existing filter menu
+and passes it to the service.
+
+Benefit:
+Matching behavior can vary without changing the filtering pipeline.
+The existing menu choices, matching rules, and result order are preserved.
+
+Evidence:
+ComplaintFilterTest contains six tests covering the three existing
+criteria, result order, empty results, an alternative test strategy,
+and compatibility with the original filter methods.
+
+The test repository rejects writes, ensuring filtering remains read-only.
+
+Tradeoff:
+The abstraction adds two small types for three simple rules.
+Lambdas keep implementations compact, but their behavior is less visible
+in a class diagram than separate named strategy classes.
+
+The alternative strategy exists only in a test. No new application
+filtering option was introduced.
+
+## Pattern inventory
+
+| Pattern | Classification | Main participants |
+|---|---|---|
+| Repository | Architectural | Repository interfaces, file repositories, services |
+| State | GoF behavioral, enum-based | Complaint, ComplaintState, ComplaintStatus |
+| Facade | GoF structural role | FileManager and focused file repositories |
+| Command | GoF behavioral, callback-based | MenuCommand, CommandMenu, ConsoleApplication |
+| Strategy | GoF behavioral, callback-based | ComplaintFilter, ComplaintFilters, ComplaintService |
+
+Constructor injection and the named static reconstruction factory are
+supporting techniques, not additional GoF patterns.
+
 ## Supporting techniques
 
 - Constructor injection supplies repositories, services, and the printer.
@@ -112,7 +162,6 @@ not implemented. Exit and logout remain controlled by the menu loops.
 | Pattern | Decision |
 |---|---|
 | Observer | Not introduced. Persisting complaint state and history needs explicit consistency handling; event notifications alone would not solve that problem. |
-| Strategy for filtering | Not introduced. Three simple filters do not currently justify a family of interchangeable filtering classes. |
 
 Patterns were selected to address observed problems. Refactoring benefits
 and tradeoffs are documented rather than treating pattern count as a

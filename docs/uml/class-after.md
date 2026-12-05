@@ -1,10 +1,9 @@
 # Class diagrams after refactoring
 
-These focused diagrams describe the application after the Command
-refactoring on December 5, 2026.
+These focused diagrams describe the application after the Command and
+Strategy refactorings on December 5, 2026.
 
 They show selected operations and relationships, not every class member.
-Strategy for complaint filtering is still planned and is not shown here.
 
 ## Application and storage structure
 
@@ -69,7 +68,6 @@ classDiagram
     ConsoleApplication --> UserService : uses
     ConsoleApplication --> ComplaintService : uses
     ConsoleApplication --> ComplaintPrinter : delegates formatting
-
     ConsoleApplication ..> CommandMenu : creates and registers actions
     ConsoleApplication ..> MenuCommand : supplies callbacks
     CommandMenu --> MenuCommand : stores and invokes
@@ -93,12 +91,10 @@ persistence to the focused file repositories.
 The repository fields inside FileManager are declared using interfaces;
 the diagram shows their concrete implementations selected at construction.
 
-ConsoleApplication creates a CommandMenu for each interactive menu.
-It supplies MenuCommand implementations through method references
-and lambdas that call its existing action handlers.
+ConsoleApplication supplies MenuCommand implementations through method
+references and lambdas that call its existing action handlers.
 
-CommandMenu stores the registered commands, displays their labels,
-and invokes the command associated with the selected number.
+CommandMenu displays registered options and invokes the selected command.
 Exit and logout remain controlled by the menu loops.
 
 ## Complaint lifecycle structure
@@ -149,6 +145,49 @@ FileComplaintRepository reconstructs saved complaints through
 Complaint.fromStoredData(), preserving saved status and timestamps.
 Restoration creates an object; it does not replay a lifecycle action.
 
+## Filtering strategies
+
+```mermaid
+classDiagram
+    class ConsoleApplication
+
+    class ComplaintService {
+        +filter(ComplaintFilter strategy) List~Complaint~
+        +filterByStatus(ComplaintStatus status) List~Complaint~
+        +filterByCategory(ComplaintCategory category) List~Complaint~
+        +filterByPriority(ComplaintPriority priority) List~Complaint~
+    }
+
+    class ComplaintFilter {
+        <<interface>>
+        +matches(Complaint complaint) boolean
+    }
+
+    class ComplaintFilters {
+        +byStatus(ComplaintStatus status)$ ComplaintFilter
+        +byCategory(ComplaintCategory category)$ ComplaintFilter
+        +byPriority(ComplaintPriority priority)$ ComplaintFilter
+    }
+
+    class Complaint
+
+    ConsoleApplication ..> ComplaintFilters : selects a strategy
+    ConsoleApplication ..> ComplaintService : supplies selected strategy
+    ComplaintFilters ..> ComplaintFilter : creates lambda implementations
+    ComplaintService ..> ComplaintFilter : invokes matching rule
+    ComplaintFilter ..> Complaint : examines
+```
+
+ComplaintFilter defines the common matching contract.
+ComplaintFilters supplies implementations using lambdas for status,
+category, and priority.
+
+ComplaintService applies the supplied strategy through one filtering
+method. Its original filter methods remain as delegating wrappers.
+
+The console retains its existing three filtering choices.
+Its switch selects a strategy; the service applies that strategy.
+
 ## Changes from the original design
 
 - Main handles startup and fatal storage errors.
@@ -159,6 +198,7 @@ Restoration creates an object; it does not replay a lifecycle action.
 - Services depend on focused repository interfaces.
 - File storage responsibilities are separated.
 - Complaint enforces lifecycle transitions using state-specific behavior.
+- ComplaintService applies interchangeable filtering strategies.
 
 ## Scope and remaining limitations
 
@@ -166,13 +206,13 @@ Utility classes, most exceptions, User details, and unrelated enums are
 omitted for readability.
 
 ConsoleApplication still groups several menus and handlers.
-Command callbacks delegate to those existing handlers.
 Undo and command queuing are not implemented.
+
+Filtering strategies use lambda implementations rather than separate
+named classes. No additional filtering options were added to the menu.
 
 File storage does not provide transactions or automatic rollback.
 Some models and services still expose mutable data.
-
-The diagrams will be updated after the planned Strategy refactoring.
 
 ## Related diagrams
 

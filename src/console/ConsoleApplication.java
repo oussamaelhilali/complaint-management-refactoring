@@ -14,6 +14,8 @@ import model.User;
 import model.UserRole;
 import service.ComplaintService;
 import service.UserService;
+import service.filter.ComplaintFilter;
+import service.filter.ComplaintFilters;
 import utility.AppLogger;
 import utility.ConsoleUtil;
 
@@ -258,32 +260,48 @@ public class ConsoleApplication {
         System.out.println("1. Filter by Status");
         System.out.println("2. Filter by Category");
         System.out.println("3. Filter by Priority");
+
         int choice = ConsoleUtil.readInt("Enter your choice: ");
-        List<Complaint> result;
+        ComplaintFilter strategy;
+
         switch (choice) {
             case 1:
                 ComplaintStatus status = chooseStatus();
-                if (status == null) return;
-                result = complaintService.filterByStatus(status);
+                if (status == null) {
+                    return;
+                }
+                strategy = ComplaintFilters.byStatus(status);
                 break;
+
             case 2:
                 ComplaintCategory category = chooseCategory();
-                if (category == null) return;
-                result = complaintService.filterByCategory(category);
+                if (category == null) {
+                    return;
+                }
+                strategy = ComplaintFilters.byCategory(category);
                 break;
+
             case 3:
                 ComplaintPriority priority = choosePriority();
-                if (priority == null) return;
-                result = complaintService.filterByPriority(priority);
+                if (priority == null) {
+                    return;
+                }
+                strategy = ComplaintFilters.byPriority(priority);
                 break;
+
             default:
                 System.out.println("Invalid choice.");
                 return;
         }
+
+        List<Complaint> result = complaintService.filter(strategy);
+
         if (result.isEmpty()) {
             System.out.println("No matching complaints found.");
         } else {
-            for (Complaint c : result) printComplaintSummary(c);
+            for (Complaint complaint : result) {
+                printComplaintSummary(complaint);
+            }
         }
     }
 
