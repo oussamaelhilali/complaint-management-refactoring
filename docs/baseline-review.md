@@ -315,8 +315,27 @@ Limitations: this change does not provide transactional writes,
 automatic rollback, or recovery of partially written files.
 Malformed record handling also remains a separate limitation.
 
+## CI configuration — December 4, 2026
+
+Added .github/workflows/java-ci.yml.
+
+The workflow is configured for pushes to main, pull requests targeting
+main, and manual execution.
+
+It builds with Java 17 and runs Maven clean verify on Windows and Linux.
+Test reports are uploaded for inspection. Successful Linux builds from
+pushes or manual runs also upload the application JAR.
+
+Artifacts are retained for 14 days.
+
+At this documentation checkpoint, the configuration has been reviewed
+locally. Its first GitHub-hosted execution remains to be verified.
+
+This provides continuous integration and build-artifact distribution.
+It does not deploy a running application.
+
 ## Next steps
 
-Configure GitHub Actions to build, test, and publish a downloadable
-build artifact. Complete final UML, pattern documentation, the README,
-the short report, and final verification.
+Verify the first CI run on Windows and Linux and inspect its artifacts.
+Complete final UML, pattern documentation, the README, the short report,
+and final verification.
