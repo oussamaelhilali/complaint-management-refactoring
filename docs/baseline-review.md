@@ -334,8 +334,31 @@ locally. Its first GitHub-hosted execution remains to be verified.
 This provides continuous integration and build-artifact distribution.
 It does not deploy a running application.
 
+## CI verification and standalone logging fix — December 5, 2026
+
+The first GitHub Actions run succeeded on Windows and Linux.
+It produced the application JAR and test-report artifacts.
+
+Evidence:
+[First successful CI run](https://github.com/oussamaelhilali/complaint-management-refactoring/actions/runs/47452757298)
+
+The downloaded JAR started and exited, but running it in a fresh
+directory exposed missing-log-directory warnings.
+
+Strengthened the application startup test to require logs/app.log
+and the application start and exit entries. The test failed before
+the correction.
+
+AppLogger now creates its parent directory before appending entries.
+Logging failures remain nonfatal warnings.
+
+After correction, the clean package build passed all 80 tests.
+
+The updated GitHub run and newly downloaded artifact still require
+verification after this fix is pushed.
+
 ## Next steps
 
-Verify the first CI run on Windows and Linux and inspect its artifacts.
+Verify CI and the downloaded JAR after the logging fix.
 Complete final UML, pattern documentation, the README, the short report,
 and final verification.

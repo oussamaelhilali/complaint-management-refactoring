@@ -29,6 +29,17 @@ class ApplicationStartupTest {
         ));
         assertTrue(result.output().contains("Goodbye!"));
         assertFalse(result.output().contains("Storage error:"));
+
+        Path logFile = directory.resolve("logs/app.log");
+
+        assertTrue(
+                Files.isRegularFile(logFile),
+                "Startup must create logs/app.log in a fresh directory."
+        );
+
+        String log = Files.readString(logFile);
+        assertTrue(log.contains("Application started."));
+        assertTrue(log.contains("Application exited safely."));
     }
 
     @Test

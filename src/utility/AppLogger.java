@@ -1,29 +1,44 @@
 package utility;
 
-import java.io.FileWriter;
+import java.io.BufferedWriter;
 import java.io.IOException;
-import java.io.PrintWriter;
+import java.nio.charset.Charset;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 /**
- * AppLogger writes simple timestamped log lines to logs/app.log.
- * This demonstrates FILE HANDLING and gives the project an audit
- * trail of important events (registrations, logins, status changes).
+ * Writes timestamped application events to logs/app.log.
+ * Creates the log directory when necessary.
  */
 public class AppLogger {
 
-    private static final String LOG_FILE = "logs/app.log";
-    private static final DateTimeFormatter FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+    private static final Path LOG_FILE = Path.of("logs", "app.log");
+
+    private static final DateTimeFormatter FORMAT =
+            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     public static void log(String message) {
-        // try-with-resources ensures the writer is always closed (EXCEPTION HANDLING)
-        try (PrintWriter writer = new PrintWriter(new FileWriter(LOG_FILE, true))) {
-            String timestamp = LocalDateTime.now().format(FORMAT);
-            writer.println("[" + timestamp + "] " + message);
+        try {
+            Files.createDirectories(LOG_FILE.getParent());
+
+            try (BufferedWriter writer = Files.newBufferedWriter(
+                    LOG_FILE,
+                    Charset.defaultCharset(),
+                    StandardOpenOption.CREATE,
+                    StandardOpenOption.APPEND
+            )) {
+                String timestamp = LocalDateTime.now().format(FORMAT);
+                writer.write("[" + timestamp + "] " + message);
+                writer.newLine();
+            }
         } catch (IOException e) {
-            // Logging must never crash the app; just notify on the console.
-            System.out.println("Warning: could not write to log file (" + e.getMessage() + ")");
+            System.err.println(
+                    "Warning: could not write to log file ("
+                            + e.getMessage() + ")"
+            );
         }
     }
 }
