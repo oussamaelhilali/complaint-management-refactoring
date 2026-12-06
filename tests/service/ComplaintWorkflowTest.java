@@ -8,6 +8,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import exception.InvalidInputException;
 import model.Complaint;
@@ -121,6 +124,38 @@ class ComplaintWorkflowTest {
                 ),
                 recordedStatuses
         );
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {"Reviewed by administrator."})
+    void genericStatusUpdatePersistsStatusAndAppropriateHistoryNote(
+            String note) throws Exception {
+
+        Complaint complaint = submitValidComplaint();
+
+        service.updateStatus(
+                complaint.getComplaintId(),
+                ComplaintStatus.IN_PROGRESS,
+                note
+        );
+
+        assertEquals(ComplaintStatus.IN_PROGRESS, complaint.getStatus());
+        assertEquals(
+                ComplaintStatus.IN_PROGRESS,
+                storage.complaints.get(0).getStatus()
+        );
+        assertEquals(2, storage.history.size());
+
+        StatusHistoryEntry entry = storage.history.get(1);
+        assertEquals(complaint.getComplaintId(), entry.getComplaintId());
+        assertEquals(ComplaintStatus.IN_PROGRESS, entry.getStatus());
+
+        String expectedNote = note == null || note.isBlank()
+                ? "Status changed to In Progress"
+                : note;
+
+        assertEquals(expectedNote, entry.getNote());
     }
 
     private Complaint submitValidComplaint() throws InvalidInputException {

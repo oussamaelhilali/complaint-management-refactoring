@@ -228,6 +228,7 @@ class ApplicationStartupTest {
         );
     }
 
+
     private ApplicationResult runApplication(String input) throws Exception {
         String executable = System.getProperty("os.name")
                 .startsWith("Windows") ? "java.exe" : "java";
@@ -293,6 +294,64 @@ class ApplicationStartupTest {
                 process.destroyForcibly().waitFor(5, TimeUnit.SECONDS);
             }
         }
+    }
+
+    @Test
+    void administratorCanRejectAndCloseAComplaint() throws Exception {
+        ApplicationResult result = runApplication(
+                String.join(System.lineSeparator(),
+                        "1", "Rejection User",
+                        "rejection@example.com", "Test1234",
+                        "2", "rejection@example.com", "Test1234",
+                        "1", "Duplicate invoice",
+                        "The same invoice was received twice.",
+                        "2", "2",
+                        "5",
+
+                        "3", "admin@system.com", "Admin@123",
+                        "2", "2", "2",
+                        "2", "3", "2",
+                        "7", "CMP1001", "Duplicate complaint.",
+                        "8", "CMP1001",
+                        "9", "CMP1001",
+                        "10", "4", ""
+                )
+        );
+
+        assertEquals(0, result.exitCode(), result.output());
+        assertTrue(result.output().contains(
+                "Complaint CMP1001 has been rejected."
+        ));
+        assertTrue(result.output().contains(
+                "Complaint CMP1001 has been closed."
+        ));
+
+        var complaintRows = Files.readAllLines(
+                directory.resolve("data/complaints.dat"),
+                StandardCharsets.UTF_8
+        );
+        assertEquals(1, complaintRows.size());
+
+        String[] fields = complaintRows.get(0).split("\\|", -1);
+        assertEquals("CLOSED", fields[6]);
+        assertEquals("Rejected - Duplicate complaint.", fields[10]);
+
+        var statuses = Files.readAllLines(
+                directory.resolve("data/status_history.dat"),
+                StandardCharsets.UTF_8
+        ).stream()
+                .map(line -> line.split("\\|", -1)[1])
+                .toList();
+
+        assertEquals(
+                java.util.List.of("OPEN", "REJECTED", "CLOSED"),
+                statuses
+        );
+
+        assertTrue(Files.readAllLines(
+                directory.resolve("data/feedback.dat"),
+                StandardCharsets.UTF_8
+        ).isEmpty());
     }
 
     private record ApplicationResult(int exitCode, String output) {

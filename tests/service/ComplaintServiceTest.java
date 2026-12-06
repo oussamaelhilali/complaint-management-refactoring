@@ -7,7 +7,12 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 
+import exception.ComplaintNotFoundException;
+import exception.InvalidInputException;
 import exception.UnauthorizedActionException;
 import model.Complaint;
 import model.ComplaintCategory;
@@ -108,5 +113,144 @@ class ComplaintServiceTest {
         );
 
         assertNull(complaint.getFeedback());
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {" ", "A"})
+    void invalidStaffNameDoesNotChangeComplaint(String staffName) {
+        var updatedBefore = complaint.getUpdatedDate();
+        String assignedBefore = complaint.getAssignedPerson();
+
+        assertThrows(
+                InvalidInputException.class,
+                () -> service.assignComplaint("CMP1001", staffName)
+        );
+
+        assertEquals(ComplaintStatus.OPEN, complaint.getStatus());
+        assertEquals(assignedBefore, complaint.getAssignedPerson());
+        assertEquals(updatedBefore, complaint.getUpdatedDate());
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {"   "})
+    void emptyResolutionDoesNotChangeComplaint(String resolution) {
+        var updatedBefore = complaint.getUpdatedDate();
+        String resolutionBefore = complaint.getResolution();
+
+        assertThrows(
+                InvalidInputException.class,
+                () -> service.addResolution("CMP1001", resolution)
+        );
+
+        assertEquals(ComplaintStatus.OPEN, complaint.getStatus());
+        assertEquals(resolutionBefore, complaint.getResolution());
+        assertEquals(updatedBefore, complaint.getUpdatedDate());
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {"   "})
+    void emptyRejectionReasonDoesNotChangeComplaint(String reason) {
+        var updatedBefore = complaint.getUpdatedDate();
+        String resolutionBefore = complaint.getResolution();
+
+        assertThrows(
+                InvalidInputException.class,
+                () -> service.rejectComplaint("CMP1001", reason)
+        );
+
+        assertEquals(ComplaintStatus.OPEN, complaint.getStatus());
+        assertEquals(resolutionBefore, complaint.getResolution());
+        assertEquals(updatedBefore, complaint.getUpdatedDate());
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, 6})
+    void outOfRangeRatingDoesNotStoreFeedback(int rating) throws Exception {
+        complaint.transitionTo(ComplaintStatus.IN_PROGRESS);
+        complaint.transitionTo(ComplaintStatus.RESOLVED);
+        var updatedBefore = complaint.getUpdatedDate();
+
+        assertThrows(
+                InvalidInputException.class,
+                () -> service.giveFeedback(
+                        "CMP1001", "USR1002", rating, "Feedback comment."
+                )
+        );
+
+        assertNull(complaint.getFeedback());
+        assertEquals(ComplaintStatus.RESOLVED, complaint.getStatus());
+        assertEquals(updatedBefore, complaint.getUpdatedDate());
+    }
+
+    @Test
+    void closedComplaintPriorityCannotBeChanged() throws Exception {
+        complaint.transitionTo(ComplaintStatus.IN_PROGRESS);
+        complaint.transitionTo(ComplaintStatus.RESOLVED);
+        complaint.transitionTo(ComplaintStatus.CLOSED);
+
+        var updatedBefore = complaint.getUpdatedDate();
+        ComplaintPriority priorityBefore = complaint.getPriority();
+
+        assertThrows(
+                UnauthorizedActionException.class,
+                () -> service.changePriority(
+                        "CMP1001", ComplaintPriority.CRITICAL
+                )
+        );
+
+        assertEquals(ComplaintStatus.CLOSED, complaint.getStatus());
+        assertEquals(priorityBefore, complaint.getPriority());
+        assertEquals(updatedBefore, complaint.getUpdatedDate());
+    }
+
+    @Test
+    void forbiddenAssignmentDoesNotChangeAssignedPerson() throws Exception {
+        complaint.transitionTo(ComplaintStatus.IN_PROGRESS);
+        complaint.transitionTo(ComplaintStatus.RESOLVED);
+
+        var updatedBefore = complaint.getUpdatedDate();
+        String assignedBefore = complaint.getAssignedPerson();
+
+        assertThrows(
+                UnauthorizedActionException.class,
+                () -> service.assignComplaint("CMP1001", "Different Team")
+        );
+
+        assertEquals(ComplaintStatus.RESOLVED, complaint.getStatus());
+        assertEquals(assignedBefore, complaint.getAssignedPerson());
+        assertEquals(updatedBefore, complaint.getUpdatedDate());
+    }
+
+    @Test
+    void forbiddenResolutionDoesNotOverwriteResolutionText() {
+        var updatedBefore = complaint.getUpdatedDate();
+        String resolutionBefore = complaint.getResolution();
+
+        assertThrows(
+                UnauthorizedActionException.class,
+                () -> service.addResolution(
+                        "CMP1001", "This resolution must not be applied."
+                )
+        );
+
+        assertEquals(ComplaintStatus.OPEN, complaint.getStatus());
+        assertEquals(resolutionBefore, complaint.getResolution());
+        assertEquals(updatedBefore, complaint.getUpdatedDate());
+    }
+
+    @Test
+    void missingComplaintDoesNotChangeExistingComplaint() {
+        var updatedBefore = complaint.getUpdatedDate();
+
+        assertThrows(
+                ComplaintNotFoundException.class,
+                () -> service.startProgress("CMP9999")
+        );
+
+        assertEquals(ComplaintStatus.OPEN, complaint.getStatus());
+        assertEquals(updatedBefore, complaint.getUpdatedDate());
     }
 }
