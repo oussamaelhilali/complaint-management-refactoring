@@ -5,7 +5,7 @@ complaints, refactored to improve separation of responsibilities,
 testability, and enforcement of complaint lifecycle rules.
 
 This repository contains an academic refactoring of an existing project.
-The application remains console-based, with file persistence and the
+The application retains its console interface, file persistence, and
 existing user and administrator workflows.
 
 ## Requirements
@@ -13,8 +13,9 @@ existing user and administrator workflows.
 - JDK 17
 - Apache Maven
 - Git, if cloning the repository
+- Docker, only for the optional container execution
 
-Check your installation:
+Check your Java and Maven installation:
 
 ```shell
 java -version
@@ -36,13 +37,15 @@ git clone https://github.com/oussamaelhilali/complaint-management-refactoring.gi
 cd complaint-management-refactoring
 ```
 
+Access must be granted before cloning if the repository is private.
+
 If using a downloaded ZIP, extract it and open a terminal in the
 directory containing pom.xml.
 
-Build the application and run its tests:
+Build the application, run its tests, and generate coverage reports:
 
 ```shell
-mvn clean package
+mvn clean verify
 ```
 
 The generated application is:
@@ -92,9 +95,17 @@ Password: Admin@123
 
 Choose Admin Login from the main menu.
 
-Administrators can view and filter complaints, assign staff, change
-priority, start progress, add a resolution, reject or close complaints,
-and inspect status history.
+Administrators can:
+
+- View complaints.
+- Filter by status, category, or priority.
+- Assign complaints to staff.
+- Change priority before closure.
+- Start progress.
+- Add a resolution note.
+- Reject complaints with a reason.
+- Close resolved or rejected complaints.
+- Inspect complaint history and feedback.
 
 Status changes must follow the permitted lifecycle transitions.
 
@@ -103,7 +114,7 @@ suitable for an academic demonstration, not production use.
 
 ### Run a downloaded CI artifact
 
-Download complaint-management-jar from a successful GitHub Actions run
+Download complaint-management-jar from a successful Java CI run
 and extract its ZIP archive.
 
 Open a terminal in the extracted directory containing the JAR:
@@ -133,9 +144,9 @@ logs/
     app.log
 ```
 
-Reusing the same working directory preserves the application's data
-between runs. Running from a different directory uses a different
-set of runtime files.
+Reusing the same working directory preserves application data between
+runs. Running from a different directory uses a different set of
+runtime files.
 
 Generated runtime data, log files, and build output are excluded from Git.
 
@@ -158,7 +169,7 @@ Logging failures remain nonfatal warnings.
 | Storage errors hidden from callers | Propagated storage failures and tested startup failure |
 | Standalone execution lacked a log directory | Created the directory before appending logs |
 
-Bug corrections are documented separately from structural refactorings
+Bug corrections are distinguished from structural refactorings
 in the baseline review.
 
 ## Design patterns
@@ -180,7 +191,7 @@ participants, evidence, tradeoffs, and remaining limitations.
 ## Project structure
 
 ```text
-.github/workflows/       Continuous integration
+.github/workflows/       Continuous integration and container verification
 src/main/                Application startup
 src/console/             Interaction, menu commands, and display
 src/model/               Domain objects and complaint states
@@ -190,8 +201,12 @@ src/repository/          Persistence contracts and file implementations
 src/exception/           Application exceptions
 src/utility/             Input, validation, IDs, and logging
 tests/                   Automated tests
-docs/                    Refactoring documentation
+docs/                    Refactoring documentation and report
 docs/uml/                Class and behavior diagrams
+Dockerfile               Multi-stage container build
+.dockerignore            Restricted container build context
+.gitattributes           Binary-file handling for PDFs
+pom.xml                  Maven build and coverage configuration
 ```
 
 This project explicitly configures Maven to use src and tests as its
@@ -205,13 +220,13 @@ Run the complete test suite:
 mvn test
 ```
 
-Perform a clean build and verification:
+Perform a clean build, run tests, and generate coverage reports:
 
 ```shell
 mvn clean verify
 ```
 
-The latest recorded local clean package build passed 93 tests with
+The latest recorded local clean verify build passed **113 tests** with
 zero failures, errors, or skipped tests.
 
 Coverage includes:
@@ -225,77 +240,117 @@ Coverage includes:
 - Complaint formatting and menu command dispatch.
 - Filtering strategies and compatibility with existing filter methods.
 - Application startup and interaction in separate Java processes.
+- Complaint history and feedback persistence across an application restart.
+- Invalid staff names, empty resolution notes, and empty rejection reasons.
+- Out-of-range ratings and forbidden complaint updates.
+- Missing complaint handling.
+- Rejection followed by closure.
+- Generic status updates with default or supplied history notes.
+
+Rejected service actions are checked for unchanged complaint state and
+absence of storage writes.
 
 File persistence tests use temporary directories. Service tests use
 repository substitutes where appropriate.
 
-Test reports are generated in target/surefire-reports/.
+Test reports are generated in:
+
+```text
+target/surefire-reports/
+```
+
+### Testing approach and TDD evidence
+
+The approach combines regression tests around existing behavior with
+selected test-first defect corrections.
+
+Feedback timestamp persistence, storage failure propagation, and
+standalone log-directory creation were observed failing before their
+fixes and passing afterward.
+
+This provides evidence of selected red-green cycles. It is not a claim
+that every change followed strict TDD.
+
+## Measured test coverage
+
+JaCoCo generates coverage reports during:
+
+```shell
+mvn clean verify
+```
+
+Open the HTML report at:
+
+```text
+target/site/jacoco/index.html
+```
+
+The latest local 113-test run measured:
+
+| Metric | Covered | Total | Coverage |
+|---|---:|---:|---:|
+| Lines | 804 | 882 | 91.2% |
+| Branches | 198 | 236 | 83.9% |
+
+Coverage includes application subprocesses launched by the startup tests.
+
+No application classes are explicitly excluded from the coverage report.
+Coverage identifies exercised code; it does not prove that every
+assertion or business rule is correct.
 
 ## Continuous integration
 
-[Java CI runs](https://github.com/oussamaelhilali/complaint-management-refactoring/actions)
+[View GitHub Actions runs](https://github.com/oussamaelhilali/complaint-management-refactoring/actions)
 
-GitHub Actions builds and tests the project using Java 17 on:
+### Java CI
+
+The workflow builds and tests the project using Java 17 on:
 
 - Ubuntu
 - Windows
 
-The workflow runs for pushes to main, pull requests targeting main,
+It runs for pushes to main, pull requests targeting main,
 and manual execution.
 
-It runs Maven clean verify and uploads test reports for both systems.
-Successful non-pull-request Linux builds also upload the application JAR.
+It executes Maven clean verify and is configured to upload:
 
-Artifacts are retained for 14 days. They can also be reproduced locally
-from the source using Maven.
+- Test reports for both operating systems.
+- JaCoCo coverage reports for both operating systems.
+- The application JAR from successful non-pull-request Linux builds.
 
-[Verified cross-platform run for commit 1a7850e](https://github.com/oussamaelhilali/complaint-management-refactoring/actions/runs/4752670092)
+Artifacts are retained for 14 days. Build outputs can also be reproduced
+locally from the source using Maven.
 
-This workflow provides continuous integration and downloadable build
-artifacts. It does not deploy a running application.
+[Verified cross-platform run for commit 8935639](https://github.com/oussamaelhilali/complaint-management-refactoring/actions/runs/47700282819)
 
-## Diagrams and documentation
+Both operating-system jobs succeeded for commit 8935639, with test reports,
+coverage reports, and the application JAR available as artifacts.
 
-- [Baseline review and refactoring history](docs/baseline-review.md)
-- [Original class diagram](docs/uml/class-before.md)
-- [Proposed architecture checkpoint](docs/uml/class-proposed.md)
-- [Class diagrams after refactoring](docs/uml/class-after.md)
-- [Complaint lifecycle state diagram](docs/uml/complaint-lifecycle.md)
-- [Complaint submission sequence diagram](docs/uml/complaint-submission.md)
-- [Design patterns and SOLID assessment](docs/patterns-and-solid.md)
-- [Short refactoring report](docs/refactoring-report.md)
+### Docker verification
 
-Diagrams use Mermaid fenced blocks. View them on GitHub or in a
-Markdown preview with Mermaid support.
+A separate workflow is configured to:
 
-## Known limitations
+1. Build the Docker image, running Maven tests during the build.
+2. Start the packaged application and exit through option 4.
+3. Check that no logging failure is reported.
+4. Run two containers sharing named volumes.
+5. Verify that the administrator account persists between those runs.
+6. Verify that user data and application logs exist in the volumes.
+7. Upload container output for inspection.
 
-- The interface remains a console application.
-- Passwords remain stored as plaintext, with a demonstration admin account.
-- File persistence has no transactions, automatic rollback, or
-  coordination between concurrent application instances.
-- Malformed-record handling is limited.
-- Some models and services expose mutable data.
-- ConsoleApplication still groups several menus and action handlers.
+Container verification succeeded for commit 8935639, including startup,
+normal exit, and data/log persistence checks.
 
-These are documented limits of the current academic refactoring scope.
+[Verified Docker run](https://github.com/oussamaelhilali/complaint-management-refactoring/actions/runs/47700282877)
+Local Docker execution has not been tested.
 
-## Attribution
-
-The original application README credits Shravani Margal.
-
-Original source project:
-[shravani358/online-complaint-management-system-java](https://github.com/shravani358/online-complaint-management-system-java)
-
-This repository records the subsequent refactoring, automated tests,
-build configuration, CI workflow, and accompanying documentation.
-
-The original application is not claimed as newly authored work.
+These workflows provide automatic builds, tests, and build artifacts.
+They do not deploy a running service.
 
 ## Optional Docker execution
 
-Docker packages the existing console application without changing its
-features. The normal Maven and Java instructions remain available.
+Docker packages the existing console application without changing
+its features. Normal Maven and Java execution remain available.
 
 A multi-stage build runs Maven clean verify, then copies the application
 JAR into a Java 17 runtime image. The application runs as a non-root user.
@@ -317,31 +372,57 @@ Omitting the volumes makes those files temporary with the container.
 
 No network ports are exposed because the application uses console input.
 
-The Docker verification workflow builds the image and smoke-tests
-startup and normal exit on GitHub's Ubuntu runner. Its first execution
-is pending verification at this documentation checkpoint.
+The base image tags specify Maven and Java variants but are not pinned
+to immutable image digests.
 
-Local Docker execution has not been tested.
+## API scope
 
-## Measured test coverage
+No HTTP API was introduced.
 
-Run mvn clean verify to generate the JaCoCo report at
-target/site/jacoco/index.html.
+The existing application uses console input and local file storage.
+Adding network endpoints would expand its functionality beyond this
+refactoring scope.
 
-The latest local run passed 93 tests and measured:
+Internal Java service and repository interfaces remain available
+to their callers.
 
-- Line coverage: 87.5% (772 of 882 lines).
-- Branch coverage: 76.7% (181 of 236 branches).
+## Diagrams and documentation
 
-Coverage includes application subprocesses launched by the startup tests.
-A full console workflow also checks complaint history and feedback
-persistence across an application restart.
+- [Baseline review and refactoring history](docs/baseline-review.md)
+- [Original class diagram](docs/uml/class-before.md)
+- [Proposed architecture checkpoint](docs/uml/class-proposed.md)
+- [Class diagrams after refactoring](docs/uml/class-after.md)
+- [Complaint lifecycle state diagram](docs/uml/complaint-lifecycle.md)
+- [Complaint submission sequence diagram](docs/uml/complaint-submission.md)
+- [Design patterns and SOLID assessment](docs/patterns-and-solid.md)
+- [Short refactoring report](docs/refactoring-report.md)
+- [PDF refactoring report](docs/refactoring-report.pdf)
 
-No application classes are explicitly excluded from the coverage report.
-Coverage identifies exercised code; it does not prove every assertion
-or business rule is correct.
+Diagrams use Mermaid fenced blocks. View them on GitHub or in a
+Markdown preview with Mermaid support.
 
-Java CI uploads coverage reports for Windows and Ubuntu.
-The Docker workflow additionally checks startup, normal exit, and
-data/log persistence between container runs. Its first result remains
-pending verification.
+## Known limitations
+
+- The interface remains a console application.
+- Passwords remain stored as plaintext, with a demonstration admin account.
+- File persistence has no transactions, automatic rollback, or
+  coordination between concurrent application instances.
+- Malformed-record handling is limited.
+- Some models and services expose mutable data.
+- ConsoleApplication still groups several menus and action handlers.
+- Passing tests and high coverage do not establish the absence of defects.
+
+These are documented limits of the current academic refactoring scope.
+
+## Attribution
+
+The original application README credits Shravani Margal.
+
+Original source project:
+[shravani358/online-complaint-management-system-java](https://github.com/shravani358/online-complaint-management-system-java)
+
+This repository records the subsequent refactoring, automated tests,
+build configuration, CI workflows, container packaging, and accompanying
+documentation.
+
+The original application is not claimed as newly authored work.

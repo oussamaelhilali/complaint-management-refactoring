@@ -74,9 +74,9 @@ Further evidence and tradeoffs appear in [patterns-and-solid.md](patterns-and-so
 
 Tests were added around existing behavior and expanded alongside the refactorings.
 
-The latest recorded local `mvn clean verify` run passed **93 tests**, with zero failures, errors, or skipped tests. Coverage includes authentication, complaint workflows, all 36 status pairs, persistence, timestamp compatibility, storage failures, formatting, commands, filtering, and application subprocesses.
+The latest recorded local `mvn clean verify` run passed **113 tests**, with zero failures, errors, or skipped tests. Coverage includes authentication, complaint workflows, all 36 status pairs, persistence, timestamp compatibility, storage failures, formatting, commands, filtering, and application subprocesses.
 
-GitHub Actions also completed successfully on Ubuntu and Windows for commit `1a7850e`, producing the application JAR and test reports. [CI evidence](https://github.com/oussamaelhilali/complaint-management-refactoring/actions/runs/4752670092).
+GitHub Actions completed successfully on Ubuntu and Windows for commit `8935639`, producing the application JAR, test reports, and coverage reports. [Java CI evidence](https://github.com/oussamaelhilali/complaint-management-refactoring/actions/runs/47700282819).
 
 The documentation includes [after-refactoring class diagrams](uml/class-after.md), a [lifecycle state diagram](uml/complaint-lifecycle.md), and a [submission sequence diagram](uml/complaint-submission.md).
 
@@ -84,11 +84,11 @@ Passing tests provide regression evidence; they do not prove the absence of ever
 
 ### Testing approach and TDD evidence
 
-The approach combined regression tests around existing behavior with test-first defect corrections. Feedback timestamp persistence, storage failure propagation, and standalone log-directory creation were observed failing before their fixes and passing afterward. This is evidence of selected red-green cycles, not a claim that every change followed TDD. The latest JaCoCo report measured 87.5% line coverage (772 of 882 lines) and 76.7% branch coverage (181 of 236 branches), including instrumented application subprocesses. No application classes are explicitly excluded. The additional console workflow test verifies complaint submission, filtering, assignment, resolution, feedback, closure, and persistence across restart. Coverage is evidence of execution, not proof of correctness.
+The approach combined regression tests around existing behavior with test-first defect corrections. Feedback timestamp persistence, storage failure propagation, and standalone log-directory creation were observed failing before their fixes and passing afterward. This is evidence of selected red-green cycles, not a claim that every change followed TDD. The latest JaCoCo report measured 91.2% line coverage (804 of 882 lines) and 83.9% branch coverage (198 of 236 branches), including instrumented application subprocesses. No application classes are explicitly excluded. The additional console workflow test verifies complaint submission, filtering, assignment, resolution, feedback, closure, and persistence across restart. Sixteen additional boundary cases verify that rejected actions leave state unchanged and do not write to storage. Further tests cover rejection followed by closure and default or supplied status-history notes. Coverage is evidence of execution, not proof of correctness.
 
 ### Containerization and API applicability
 
-A multi-stage Dockerfile packages the existing application without changing its user-facing workflows. The build stage runs Maven clean verify; the runtime stage contains the JAR and Java 17 and runs as a non-root user. A separate GitHub Actions workflow is configured to build the image, smoke-test startup and normal exit, and check data and log persistence between container runs. At this documentation checkpoint, container verification is pending its first CI result. Local Docker execution has not been tested.
+A multi-stage Dockerfile packages the existing application without changing its user-facing workflows. The build stage runs Maven clean verify; the runtime stage contains the JAR and Java 17 and runs as a non-root user. A separate GitHub Actions workflow is configured to build the image, smoke-test startup and normal exit, and check data and log persistence between container runs. Container verification succeeded for commit `8935639`, including startup, normal exit, and persistence checks. [Docker CI evidence](https://github.com/oussamaelhilali/complaint-management-refactoring/actions/runs/47700282877). Local Docker execution has not been tested.
 
 No HTTP API was added because the existing workflows use console input and local files. Adding network endpoints would expand the application's functionality beyond this refactoring scope. Internal Java service and repository interfaces remain available to their callers.
 
@@ -102,4 +102,4 @@ The refactored application separates startup, interaction, formatting, persisten
 
 Remaining limitations include plaintext passwords, a demonstration administrator account, mutable data exposure, limited malformed-record handling, and file operations without transactions or automatic rollback. Complaint saving and history appending can therefore complete only partially if storage fails.
 
-An earlier fresh-checkout verification passed Maven clean verify with all 92 tests then present. The current working copy passes 93 tests. Its packaged JAR started and exited through option 4 without logging warnings. Repository access for the professor remains to be confirmed before submission.
+An earlier fresh-checkout verification passed Maven clean verify with all 92 tests then present. The current working copy passes 113 tests. Its packaged JAR started and exited through option 4 without logging warnings. Repository access for the professor remains to be confirmed before submission.

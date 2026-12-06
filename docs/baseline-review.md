@@ -449,3 +449,37 @@ Container verification is pending its first GitHub Actions result.
 Java CI now uploads coverage reports for both Windows and Ubuntu.
 The report documents selected test-first corrections without claiming
 strict TDD throughout the project.
+
+## Expanded regression tests — December 6, 2026
+
+Added 16 service boundary cases checking that invalid or forbidden
+actions preserve complaint state and do not write to storage.
+
+Added an application-process test for rejection and closure, including
+category and priority filtering and verification of persisted history.
+
+Added three parameterized cases for generic status updates with
+default or supplied history notes.
+
+Maven clean verify passed all 113 tests, with no failures, errors,
+or skipped tests.
+
+JaCoCo measured:
+- Line coverage: 91.2% (804 of 882 lines).
+- Branch coverage: 83.9% (198 of 236 branches).
+
+These additions are regression tests for existing behavior.
+They are not claimed as test-first implementation.
+
+Java CI and Docker verification succeeded for commit 8935639.
+Both Ubuntu and Windows builds passed. The Docker workflow passed image
+build, startup, normal exit, and persistent data/log checks.
+
+Evidence:
+- [Java CI](https://github.com/oussamaelhilali/complaint-management-refactoring/actions/runs/47700282819)
+- [Docker verification](https://github.com/oussamaelhilali/complaint-management-refactoring/actions/runs/47700282877)
+
+Updated the README and both report versions with the final local test
+counts, measured coverage, and verified workflow results.
+Earlier pending statements above describe their historical checkpoints.
+Repository access and Canvas submission remain administrative tasks.
