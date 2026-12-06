@@ -396,7 +396,8 @@ to their callers.
 - [Complaint submission sequence diagram](docs/uml/complaint-submission.md)
 - [Design patterns and SOLID assessment](docs/patterns-and-solid.md)
 - [Short refactoring report](docs/refactoring-report.md)
-- [PDF refactoring report](docs/refactoring-report.pdf)
+- [Short refactoring report (PDF)](docs/refactoring-report.pdf)
+- [Detailed refactoring report (PDF, 20 pages)](docs/comprehensive-refactoring-report.pdf)
 
 Diagrams use Mermaid fenced blocks. View them on GitHub or in a
 Markdown preview with Mermaid support.
