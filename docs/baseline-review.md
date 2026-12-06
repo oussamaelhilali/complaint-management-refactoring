@@ -426,7 +426,26 @@ Evidence:
 
 The latest local clean package build passed all 92 tests.
 
-## Next steps
+## Coverage and container preparation — December 6, 2026
 
-Complete the README, short report, and final verification.
-Ensure the submission repository is accessible to the professor.
+Added JaCoCo coverage measurement, including application subprocesses.
+
+Added a console workflow regression test covering submission, filtering,
+assignment, priority changes, resolution, feedback, closure, and
+persistence across an application restart.
+
+Maven clean verify passed all 93 tests.
+
+Measured coverage:
+- Lines: 772 of 882, or 87.5%.
+- Branches: 181 of 236, or 76.7%.
+
+No application classes are explicitly excluded from the coverage report.
+
+Added a multi-stage Dockerfile and a separate workflow for container
+startup, normal exit, and data/log persistence checks.
+Container verification is pending its first GitHub Actions result.
+
+Java CI now uploads coverage reports for both Windows and Ubuntu.
+The report documents selected test-first corrections without claiming
+strict TDD throughout the project.

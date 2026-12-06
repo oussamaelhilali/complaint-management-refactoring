@@ -1,0 +1,97 @@
+name: Docker verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docker:
+    name: Build and verify container
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Build image and run Maven tests
+        run: docker build --tag complaint-management:ci .
+
+      - name: Verify container starts and exits normally
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          printf '4\n' | timeout 120s docker run --rm -i \
+            complaint-management:ci 2>&1 | tee container-output.txt
+
+          grep -Fq "ONLINE COMPLAINT MANAGEMENT SYSTEM" container-output.txt
+          grep -Fq "Goodbye!" container-output.txt
+
+          if grep -Fq "Warning: could not write to log file" container-output.txt; then
+            echo "Container reported a logging failure."
+            exit 1
+          fi
+
+      - name: Verify data and logs persist between container runs
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          docker volume create complaint-ci-data
+          docker volume create complaint-ci-logs
+          trap 'docker volume rm complaint-ci-data complaint-ci-logs' EXIT
+
+          printf '4\n' | timeout 120s docker run --rm -i \
+            -v complaint-ci-data:/app/data \
+            -v complaint-ci-logs:/app/logs \
+            complaint-management:ci 2>&1 | tee container-first-run.txt
+
+          grep -Fq "A default admin account was created" container-first-run.txt
+          grep -Fq "Goodbye!" container-first-run.txt
+
+          printf '4\n' | timeout 120s docker run --rm -i \
+            -v complaint-ci-data:/app/data \
+            -v complaint-ci-logs:/app/logs \
+            complaint-management:ci 2>&1 | tee container-second-run.txt
+
+          grep -Fq "Goodbye!" container-second-run.txt
+
+          if grep -Fq "A default admin account was created" container-second-run.txt; then
+            echo "The administrator account did not persist."
+            exit 1
+          fi
+
+          if grep -Fq "Warning: could not write to log file" \
+            container-first-run.txt container-second-run.txt; then
+            echo "A container reported a logging failure."
+            exit 1
+          fi
+
+          docker run --rm \
+            -v complaint-ci-data:/app/data \
+            -v complaint-ci-logs:/app/logs \
+            --entrypoint sh complaint-management:ci \
+            -c 'test -s /app/data/users.dat &&
+                test -s /app/logs/app.log &&
+                grep -Fq "Application exited safely." /app/logs/app.log'
+
+      - name: Upload container output
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: container-verification-output
+          path: |
+            container-output.txt
+            container-first-run.txt
+            container-second-run.txt
+          if-no-files-found: warn
+          retention-days: 14

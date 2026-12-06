@@ -211,7 +211,7 @@ Perform a clean build and verification:
 mvn clean verify
 ```
 
-The latest recorded local clean package build passed 92 tests with
+The latest recorded local clean package build passed 93 tests with
 zero failures, errors, or skipped tests.
 
 Coverage includes:
@@ -291,3 +291,57 @@ This repository records the subsequent refactoring, automated tests,
 build configuration, CI workflow, and accompanying documentation.
 
 The original application is not claimed as newly authored work.
+
+## Optional Docker execution
+
+Docker packages the existing console application without changing its
+features. The normal Maven and Java instructions remain available.
+
+A multi-stage build runs Maven clean verify, then copies the application
+JAR into a Java 17 runtime image. The application runs as a non-root user.
+
+With Docker installed and running, build from the project root:
+
+```shell
+docker build -t complaint-management .
+```
+
+Run interactively with persistent data and log volumes:
+
+```shell
+docker run --rm -it -v complaint-data:/app/data -v complaint-logs:/app/logs complaint-management
+```
+
+The named volumes preserve data and logs when the container is removed.
+Omitting the volumes makes those files temporary with the container.
+
+No network ports are exposed because the application uses console input.
+
+The Docker verification workflow builds the image and smoke-tests
+startup and normal exit on GitHub's Ubuntu runner. Its first execution
+is pending verification at this documentation checkpoint.
+
+Local Docker execution has not been tested.
+
+## Measured test coverage
+
+Run mvn clean verify to generate the JaCoCo report at
+target/site/jacoco/index.html.
+
+The latest local run passed 93 tests and measured:
+
+- Line coverage: 87.5% (772 of 882 lines).
+- Branch coverage: 76.7% (181 of 236 branches).
+
+Coverage includes application subprocesses launched by the startup tests.
+A full console workflow also checks complaint history and feedback
+persistence across an application restart.
+
+No application classes are explicitly excluded from the coverage report.
+Coverage identifies exercised code; it does not prove every assertion
+or business rule is correct.
+
+Java CI uploads coverage reports for Windows and Ubuntu.
+The Docker workflow additionally checks startup, normal exit, and
+data/log persistence between container runs. Its first result remains
+pending verification.
